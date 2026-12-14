@@ -1,3 +1,4 @@
+import { taglines } from '../../data/content'
 import { Reveal, SectionLabel } from '../ui/primitives'
 import SquareTrick from './SquareTrick'
 
@@ -11,6 +12,7 @@ export default function Method() {
 
         <div className="mt-12 grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           <Reveal className="lg:col-span-7">
+            <p className="mb-5 -rotate-2 font-hand text-[1.8rem] leading-tight text-teal">{taglines.method}</p>
             <h2 className="font-display text-[clamp(2.25rem,4.6vw,3.9rem)] leading-[1.04] font-light tracking-[-0.02em] text-balance">
               What is Vedic Maths? <em className="text-gold italic">A smarter way to calculate.</em>
             </h2>
@@ -37,7 +39,7 @@ export default function Method() {
                 className="w-full"
               />
               <figcaption className="absolute -bottom-2 right-2 font-hand text-xl text-muted rotate-[-3deg]">
-                patterns, not long working
+                ancient techniques, modern success
               </figcaption>
             </figure>
           </Reveal>

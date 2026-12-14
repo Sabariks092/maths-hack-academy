@@ -1,35 +1,12 @@
-import { StrictMode, useEffect, useMemo, useState } from 'react'
+import { StrictMode, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
-import { ErrorNote, Field, FormPage, SubmitButton } from '../components/forms/formKit'
-import { submitToSheet } from '../components/forms/sheetForm'
+import { AdminLogin, useAdminSession } from '../components/admin/adminSession'
+import { issueCertificate } from '../components/admin/certificateRenderer'
 import { Brand } from '../components/ui/Brand'
 import { Diamond } from '../components/ui/primitives'
 
-/*
- * Admin dashboard. The password is checked by the Apps Script on every request
- * (Script property ADMIN_PASS), so nothing secret ships in this bundle. It is
- * kept in sessionStorage only so a page refresh doesn't log the admin out.
- */
-
-const PASS_KEY = 'mh-admin-pass'
-const passStore = {
-  get() {
-    try {
-      return sessionStorage.getItem(PASS_KEY) || ''
-    } catch {
-      return ''
-    }
-  },
-  set(value) {
-    try {
-      if (value) sessionStorage.setItem(PASS_KEY, value)
-      else sessionStorage.removeItem(PASS_KEY)
-    } catch {
-      /* storage blocked — the admin just logs in again after a refresh */
-    }
-  },
-}
+/* Admin dashboard: students, trainers and certificate approvals. */
 
 const STATUS = {
   NONE: 'Not requested',
@@ -40,100 +17,19 @@ const STATUS = {
 const FILTERS = ['All', STATUS.REQUESTED, STATUS.ISSUED, STATUS.NONE, STATUS.REJECTED]
 
 function AdminApp() {
-  const [password, setPassword] = useState(passStore.get)
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [loginError, setLoginError] = useState('')
+  const session = useAdminSession('adminList')
 
-  const logout = (message = '') => {
-    passStore.set('')
-    setPassword('')
-    setData(null)
-    setLoginError(message)
-  }
-
-  /** Every admin call goes through here; a wrong/expired password logs out. */
-  const api = async (action, extra = {}, pass = password) => {
-    try {
-      return await submitToSheet(action, { password: pass, ...extra })
-    } catch (err) {
-      if (err.code === 'auth') logout(err.message)
-      throw err
-    }
-  }
-
-  const load = async (pass = password) => {
-    setLoading(true)
-    setLoginError('')
-    try {
-      const res = await api('adminList', {}, pass)
-      passStore.set(pass)
-      setPassword(pass)
-      setData({ students: res.students, trainers: res.trainers, modes: res.modes })
-      return true
-    } catch (err) {
-      if (err.code !== 'auth') setLoginError(err.message)
-      return false
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Resume a session after a refresh.
-  useEffect(() => {
-    if (password) load(password)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  if (!data) {
-    return <Login loading={loading} error={loginError} onLogin={load} resuming={loading && !!password} />
-  }
+  if (!session.data) return <AdminLogin session={session} />
 
   return (
     <Dashboard
-      data={data}
-      setData={setData}
-      api={api}
-      refreshing={loading}
-      onRefresh={() => load()}
-      onLogout={() => logout()}
+      data={session.data}
+      setData={session.setData}
+      api={session.api}
+      refreshing={session.loading}
+      onRefresh={() => session.load()}
+      onLogout={session.logout}
     />
-  )
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Login                                                                     */
-/* -------------------------------------------------------------------------- */
-
-function Login({ loading, error, onLogin, resuming }) {
-  const [value, setValue] = useState('')
-
-  const onSubmit = (e) => {
-    e.preventDefault()
-    if (!loading && value) onLogin(value)
-  }
-
-  return (
-    <FormPage eyebrow="Admin" title="Academy dashboard" intro="Enter the admin password to manage students and certificates.">
-      {resuming ? (
-        <p className="text-sm text-muted">Signing you back in…</p>
-      ) : (
-        <form onSubmit={onSubmit} className="grid gap-5">
-          <Field
-            label="Password"
-            name="password"
-            type="password"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            required
-            autoComplete="current-password"
-            autoFocus
-          />
-          <ErrorNote message={error} />
-          <SubmitButton sending={loading}>Sign in</SubmitButton>
-        </form>
-      )}
-    </FormPage>
   )
 }
 
@@ -178,7 +74,10 @@ function Dashboard({ data, setData, api, refreshing, onRefresh, onLogout }) {
           <a href="/" aria-label="Math Hacks — home">
             <Brand />
           </a>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <a href="/admin/certificate/" className={btn.teal}>
+              Issue a certificate
+            </a>
             <button type="button" onClick={onRefresh} disabled={refreshing} className={btn.outline}>
               {refreshing ? 'Refreshing…' : 'Refresh'}
             </button>
@@ -258,7 +157,7 @@ function Dashboard({ data, setData, api, refreshing, onRefresh, onLogout }) {
         />
 
         <div className="mt-6 overflow-x-auto border border-ink/10 bg-[#fffcf3]">
-          <table className="w-full min-w-[1180px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[1280px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-ink/10 bg-paper-deep/60 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-muted">
                 <th className="px-3 py-3">ID</th>
@@ -269,6 +168,7 @@ function Dashboard({ data, setData, api, refreshing, onRefresh, onLogout }) {
                 <th className="px-3 py-3">Trainer</th>
                 <th className="px-3 py-3">Mode of training</th>
                 <th className="px-3 py-3">Certificate</th>
+                <th className="px-3 py-3">Certificate No.</th>
                 <th className="px-3 py-3">Certificate URL</th>
                 <th className="px-3 py-3">Issue date</th>
               </tr>
@@ -287,7 +187,7 @@ function Dashboard({ data, setData, api, refreshing, onRefresh, onLogout }) {
               ))}
               {!visible.length && (
                 <tr>
-                  <td colSpan={10} className="px-3 py-12 text-center text-muted">
+                  <td colSpan={11} className="px-3 py-12 text-center text-muted">
                     {students.length ? 'No students match this filter.' : 'No registrations yet.'}
                   </td>
                 </tr>
@@ -346,7 +246,10 @@ function StudentRow({ student: s, trainers, modes, api, onUpdated, say }) {
   const run = async (kind, action, extra) => {
     setBusy(kind)
     try {
-      const res = await api(action, { regId: s.regId, ...extra })
+      const res =
+        kind === 'issue'
+          ? await issueCertificate(api, action, { regId: s.regId }, s.studentName)
+          : await api(action, { regId: s.regId, ...extra })
       if (res.student) onUpdated(res.student)
       if (kind !== 'save') say('ok', res.message)
     } catch (err) {
@@ -442,6 +345,7 @@ function StudentRow({ student: s, trainers, modes, api, onUpdated, say }) {
         )}
         {busy === 'issue' && <p className="mt-1 text-[0.7rem] text-muted">Takes about 20 seconds…</p>}
       </td>
+      <td className="px-3 py-3 font-mono text-xs whitespace-nowrap">{s.certNo || <span className="text-muted">—</span>}</td>
       <td className="px-3 py-3 text-xs">
         {s.certUrl ? (
           <a href={s.certUrl} target="_blank" rel="noreferrer" className="font-semibold text-teal underline-offset-2 hover:underline">

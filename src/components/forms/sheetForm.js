@@ -23,6 +23,7 @@ export async function submitToSheet(action, data) {
   if (!json.ok) {
     const err = new Error(json.message || 'Something went wrong. Please try again.')
     err.code = json.code // e.g. 'auth' when the admin password is wrong
+    err.data = json
     throw err
   }
   return json

@@ -7,6 +7,7 @@ import Header from './components/sections/Header'
 import Hero from './components/sections/Hero'
 import Method from './components/sections/Method'
 import Ticker from './components/sections/Ticker'
+import Trainer from './components/sections/Trainer'
 
 function App() {
   return (
@@ -17,6 +18,15 @@ function App() {
       >
         Skip to content
       </a>
+      <a
+        href="#enroll"
+        className="group block bg-gold-bright px-4 py-2.5 text-center text-[0.8rem] font-semibold text-ink sm:text-sm"
+      >
+        <span className="mr-2">★</span>
+        Learn Vedic Maths in just <span className="font-bold underline decoration-2 underline-offset-2">24 hours</span>
+        <span className="hidden sm:inline"> — master all levels in the shortest time.</span>
+        <span className="ml-2 inline-block transition-transform group-hover:translate-x-1">→</span>
+      </a>
       <Header />
       <main>
         <Hero />
@@ -24,6 +34,7 @@ function App() {
         <Method />
         <Benefits />
         <Audience />
+        <Trainer />
         <DemoReasons />
         <ClosingCta />
       </main>

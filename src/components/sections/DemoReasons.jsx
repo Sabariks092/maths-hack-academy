@@ -1,4 +1,4 @@
-import { demoReasons } from '../../data/content'
+import { demoReasons, taglines } from '../../data/content'
 import Icon from '../ui/Icon'
 import { Button, Reveal, SectionLabel } from '../ui/primitives'
 
@@ -8,7 +8,7 @@ export default function DemoReasons() {
       <div className="container-page grid gap-14 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">
           <Reveal className="lg:sticky lg:top-28">
-            <SectionLabel index="04" label="The free demo" />
+            <SectionLabel index="05" label="The free demo" />
             <h2 className="mt-8 font-display text-[clamp(2.25rem,4.6vw,3.6rem)] leading-[1.05] font-light tracking-[-0.02em] text-balance">
               Why should you attend the <em className="italic text-gold">Vedic Maths</em> demo session?
             </h2>
@@ -16,8 +16,7 @@ export default function DemoReasons() {
               One session to see the method at work — before you decide on anything.
             </p>
             <p className="mt-10 max-w-xs -rotate-3 font-hand text-[1.8rem] leading-tight text-teal">
-              Faster calculations, <br />
-              bigger dreams!
+              {taglines.demo}
             </p>
             <Button href="#enroll" className="mt-10">
               Book the free demo

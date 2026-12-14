@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
-const pages = ['register', 'certificate', 'admin']
+const pages = ['register', 'certificate', 'admin', 'admin/certificate']
 
 // Vite only serves /register/ (trailing slash) as the page; /register would fall
 // back to the home page. Redirect the slash-less URL in dev and preview.
@@ -34,7 +34,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
-        ...Object.fromEntries(pages.map((p) => [p, resolve(import.meta.dirname, `${p}/index.html`)])),
+        ...Object.fromEntries(pages.map((p) => [p.replace('/', '-'), resolve(import.meta.dirname, `${p}/index.html`)])),
       },
     },
   },

@@ -1,4 +1,4 @@
-import { benefits } from '../../data/content'
+import { benefits, examHighlight, taglines } from '../../data/content'
 import Icon from '../ui/Icon'
 import { Reveal, SectionLabel } from '../ui/primitives'
 
@@ -28,7 +28,8 @@ export default function Benefits() {
         <div className="lg:col-span-7 lg:pt-6">
           <Reveal>
             <SectionLabel index="02" label="Why Vedic Maths" />
-            <h2 className="mt-8 font-display text-[clamp(2.25rem,4.6vw,3.9rem)] leading-[1.04] font-light tracking-[-0.02em] text-balance">
+            <p className="mt-8 -rotate-2 font-hand text-[1.8rem] leading-tight text-teal">{taglines.benefits}</p>
+            <h2 className="mt-5font-display text-[clamp(2.25rem,4.6vw,3.9rem)] leading-[1.04] font-light tracking-[-0.02em] text-balance">
               Why learn <em className="italic">Vedic Maths?</em>
             </h2>
             <p className="mt-6 max-w-lg text-[1.05rem] leading-relaxed text-ink-soft">
@@ -46,6 +47,11 @@ export default function Benefits() {
               >
                 <span className="font-display text-3xl font-light italic text-gold sm:text-4xl">{i + 1}</span>
                 <div>
+                  {b.tag && (
+                    <span className="mb-2 inline-flex items-center gap-1.5 bg-ink px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.18em] text-gold-bright">
+                      ★ {b.tag}
+                    </span>
+                  )}
                   <h3 className="font-display text-xl sm:text-[1.6rem] sm:leading-tight">{b.title}</h3>
                   <p className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-muted">{b.text}</p>
                 </div>
@@ -55,6 +61,16 @@ export default function Benefits() {
               </Reveal>
             ))}
           </ol>
+
+          <Reveal className="mt-12 flex gap-5 border-l-4 border-gold bg-paper px-6 py-7 shadow-[0_20px_40px_-28px_rgb(0_0_0/0.35)] sm:px-8">
+            <span className="mt-0.5 shrink-0 text-teal">
+              <Icon name="check" className="h-8 w-8" />
+            </span>
+            <div>
+              <p className="text-[0.75rem] font-bold uppercase tracking-[0.18em] text-teal sm:text-sm">{examHighlight.title}</p>
+              <p className="mt-2 text-[1.05rem] leading-relaxed text-ink-soft">{examHighlight.text}</p>
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>

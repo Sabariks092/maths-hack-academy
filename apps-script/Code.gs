@@ -14,44 +14,39 @@
  *                            Nothing is sent to the student yet.
  *  3. Admin page (/admin/, password protected) → lists all students, lets the
  *     admin create trainers, assign a trainer + mode of training, and
- *     ISSUE or REJECT each certificate request. Only on "Issue" is the
- *     certificate rendered (name + date on the template → PNG in Drive) and
+ *     ISSUE or REJECT each certificate request. On "Issue" the certificate is
  *     emailed to the student's registered email address.
+ *  4. Admin certificate page (/admin/certificate/, password protected) → the
+ *     admin types a student's details and the certificate is issued at once:
+ *     emailed to the student/parent, with a copy to CONFIG.ADMIN_EMAIL.
+ *
+ *  CERTIFICATES
+ *  ------------
+ *  The certificate image (name in Fidelio ND, date, number on the template
+ *  public/certificate-template-blank.png) is drawn in the admin's browser and
+ *  uploaded here; this script saves it to Drive and emails it. Every new
+ *  certificate gets the next number MH-CH-001, MH-CH-002, … (Script property
+ *  CERT_SEQ holds the last number used; don't edit it by hand).
  *
  *  ONE-TIME SETUP
  *  --------------
  *  1. Create a new Google Sheet → Extensions → Apps Script.
  *     Replace the default Code.gs content with this file.
- *  2. In the Apps Script editor: Services (+) → add "Google Slides API"
- *     (identifier must be "Slides"). It is used to render the certificate.
- *  3. Upload public/certificate_template.jpeg to Google Drive. Open it, copy the
- *     ID from the URL (drive.google.com/file/d/<THIS_PART>/view) and paste it
- *     into CONFIG.TEMPLATE_FILE_ID below.
- *     (Alternatively leave it empty and set CONFIG.TEMPLATE_URL to the public
- *     URL of the image on your website.)
- *  3b. CERTIFICATE SLIDE (one time): in Google Drive create a blank Google
- *     Slides file, then File → Page setup → Custom → 960 × 678 points
- *     (or 1280 × 904 pixels) → Apply. Copy its ID from the URL
- *     (docs.google.com/presentation/d/<THIS_PART>/edit) into
- *     CONFIG.SLIDES_TEMPLATE_ID. Leave the slide empty; the script copies it
- *     for each certificate and fills it in.
- *  3c. ADMIN PASSWORD: Project Settings (gear icon) → Script properties →
+ *  2. ADMIN PASSWORD: Project Settings (gear icon) → Script properties →
  *     Add script property:  Property = ADMIN_PASS   Value = <your password>.
- *     The admin page sends the typed password; it is checked HERE, so it is
+ *     The admin pages send the typed password; it is checked HERE, so it is
  *     never stored in the website's code.
- *  4. Set CONFIG.ADMIN_EMAIL (and optionally CONFIG.CERT_FOLDER_ID).
- *  5. Select the function "setup" in the toolbar and click Run. Approve the
+ *  3. Set CONFIG.ADMIN_EMAIL (and optionally CONFIG.CERT_FOLDER_ID).
+ *  4. Select the function "setup" in the toolbar and click Run. Approve the
  *     permissions. This creates the tabs with headers + the Drive folder, and
- *     adds the new columns to an existing Registrations tab.
- *  6. (Optional) Run "testCertificate" — it renders a sample certificate into
- *     the Drive folder and logs its link, so you can check the placement.
- *  7. Deploy → New deployment → type "Web app"
+ *     adds new columns to existing tabs.
+ *  5. Deploy → New deployment → type "Web app"
  *       Execute as:      Me
  *       Who has access:  Anyone
  *     Copy the Web app URL (ends with /exec) into the website's .env file:
  *       VITE_APPS_SCRIPT_URL=https://script.google.com/macros/s/.../exec
  *     then rebuild the website.
- *  8. Whenever you edit this script later: Deploy → Manage deployments →
+ *  6. Whenever you edit this script later: Deploy → Manage deployments →
  *     Edit (pencil) → Version: "New version" → Deploy (the URL stays the same).
  * ============================================================================
  */
@@ -69,14 +64,13 @@ const CONFIG = {
   // Choices for the "Mode of Training" column on the admin page.
   TRAINING_MODES: ['Online', 'Offline', 'Hybrid'],
 
-  TEMPLATE_FILE_ID: '1Cqw2o2WLNY41mR_JgO0-TLl9Lg-p6arc', // ← Drive file ID of certificate_template.jpeg
-  TEMPLATE_URL: 'https://maths-hack-academy.vercel.app/certificate_template.jpeg', //      or a public URL to it, e.g. https://yourdomain.com/certificate_template.jpeg
   CERT_FOLDER_ID: '18rUd4iHIpwKwdXlF5GZkqqIeT1y7r-Vj', //    optional; if empty a "Math Hacks Certificates" folder is created
   CERT_FOLDER_NAME: 'Math Hacks Certificates',
 
-  // Google Slides file set to the certificate's page size (see "CERTIFICATE SLIDE"
-  // in the setup notes): docs.google.com/presentation/d/<THIS_PART>/edit
-  SLIDES_TEMPLATE_ID: '1NzMf1wUxrZzkkdVKaK0a9Hkioig7PjR3OiEG-q6jFl4',
+  // Certificate numbers: MH-CH-001, MH-CH-002, …
+  CERT_NO_PREFIX: 'MH-CH-',
+  CERT_NO_DIGITS: 3,
+  MAX_CERT_IMAGE_BYTES: 8 * 1024 * 1024,
 
   TIMEZONE: 'Asia/Kolkata',
   DATE_FORMAT: 'dd MMMM yyyy', // e.g. 02 November 2026
@@ -84,45 +78,17 @@ const CONFIG = {
   ADMIN_MAX_FAILED_LOGINS: 10, // wrong passwords allowed per 15 minutes before admin login pauses
 };
 
-/**
- * Certificate layout, in pixels of the original 1280 × 904 template image.
- * (Converted to slide points automatically.) Tweak and run testCertificate().
- */
-const LAYOUT = {
-  TEMPLATE_W: 1280,
-  TEMPLATE_H: 904,
-  PAGE_W_PT: 960, // slide width in points; height follows the template ratio
-
-  // Student name: the blank band between "THIS IS TO PROUDLY CERTIFY THAT"
-  // and the "has Successfully Completed..." paragraph.
-  NAME_BOX: { left: 335, top: 400, width: 680, height: 110 },
-  NAME_FONT: 'Great Vibes',
-  NAME_COLOR: '#A8781F',
-  NAME_MAX_PT: 48, // shrinks automatically for long names
-  NAME_MIN_PT: 26,
-  NAME_UNDERLINE: { x1: 465, x2: 885, y: 510, color: '#C8912A', weightPt: 0.75 },
-
-  // Date of submission: bottom-left, styled like the signature block on the right.
-  DATE_VALUE_BOX: { left: 280, top: 690, width: 240, height: 44 },
-  DATE_LINE: { x1: 305, x2: 495, y: 740, color: '#2B2A24', weightPt: 0.75 },
-  DATE_LABEL_BOX: { left: 280, top: 748, width: 240, height: 34 },
-  DATE_LABEL: 'Date of Issue',
-  DATE_FONT: 'Playfair Display',
-  DATE_COLOR: '#2B2A24',
-  DATE_VALUE_PT: 14,
-  DATE_LABEL_PT: 13,
-};
-
 const REG_HEADERS = [
   'Timestamp', 'Registration ID', 'Student Name', 'Parent Name',
   'Mobile', 'Email', 'Student DOB', 'Message',
   'Trainer', 'Mode of Training',
   'Certificate', 'Certificate URL', 'Certificate Issue Date', 'Certificate File ID',
+  'Certificate No',
 ];
 /** Column positions (0-based) in the Registrations tab. */
 const RC = {
   TS: 0, ID: 1, NAME: 2, PARENT: 3, MOBILE: 4, EMAIL: 5, DOB: 6, MSG: 7,
-  TRAINER: 8, MODE: 9, CERT: 10, CERT_URL: 11, CERT_DATE: 12, CERT_FILE: 13,
+  TRAINER: 8, MODE: 9, CERT: 10, CERT_URL: 11, CERT_DATE: 12, CERT_FILE: 13, CERT_NO: 14,
 };
 const CERT_STATUS = {
   NONE: 'Not requested',
@@ -135,6 +101,7 @@ const CERT_STATUS = {
 const CERT_HEADERS = [
   'Timestamp', 'Request ID', 'Student Name', 'Email', 'Mobile',
   'Registration ID', 'Certificate Date', 'Certificate Link', 'Certificate File ID', 'Status',
+  'Certificate No',
 ];
 const TRAINER_HEADERS = ['Trainer Name', 'Added On'];
 
@@ -204,7 +171,7 @@ function handleRegistration_(d) {
     sheet.appendRow([
       new Date(), regId, safe_(studentName), safe_(parentName),
       "'" + mobile, safe_(email), "'" + dob, safe_(message),
-      '', '', CERT_STATUS.NONE, '', '', '',
+      '', '', CERT_STATUS.NONE, '', '', '', '',
     ]);
 
     if (CONFIG.NOTIFY_ADMIN_ON_REGISTRATION) {
@@ -270,7 +237,7 @@ function handleCertificateRequest_(d) {
       const key = 'resent_' + regId;
       if (!cache.get(key)) {
         const file = DriveApp.getFileById(String(reg[RC.CERT_FILE]));
-        sendStudentEmail_(regEmail, regName, file.getBlob());
+        sendStudentEmail_(regEmail, regName, file.getBlob(), String(reg[RC.CERT_NO] || ''));
         cache.put(key, '1', 3600);
       }
       return {
@@ -294,7 +261,7 @@ function handleCertificateRequest_(d) {
     const requestId = 'MHC-' + String(Math.max(certSheet.getLastRow(), 1)).padStart(4, '0');
     certSheet.appendRow([
       new Date(), requestId, safe_(regName), safe_(regEmail), "'" + mobile,
-      regId, '', '', '', 'Pending approval',
+      regId, '', '', '', 'Pending approval', '',
     ]);
 
     try {
@@ -331,6 +298,8 @@ function handleAdmin_(d) {
 
   switch (d.action) {
     case 'adminList': return adminList_();
+    case 'adminNextCertNo': return adminNextCertNo_();
+    case 'adminDirectIssue': return adminDirectIssue_(d);
     case 'adminSaveStudent': return adminSaveStudent_(d);
     case 'adminAddTrainer': return adminAddTrainer_(d);
     case 'adminIssue': return adminIssue_(d);
@@ -396,7 +365,12 @@ function adminAddTrainer_(d) {
   }
 }
 
-/** Approve: render the certificate, email it to the registered address, record it. */
+/** Next certificate number + today's date, for the admin pages to draw the certificate. */
+function adminNextCertNo_() {
+  return { ok: true, certNo: nextCertNo_(), certDate: todayCert_() };
+}
+
+/** Approve a request: save the uploaded certificate, email it to the registered address, record it. */
 function adminIssue_(d) {
   return withStudent_(d.regId, (sheet, rowNumber, reg) => {
     const status = certStatus_(reg);
@@ -405,42 +379,113 @@ function adminIssue_(d) {
 
     const name = String(reg[RC.NAME]);
     const email = normalizeEmail_(reg[RC.EMAIL]);
-    const certDate = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, CONFIG.DATE_FORMAT);
+    const saved = saveCertificate_(d, name);
+    if (!saved.ok) return saved;
+    const { file, certNo, certDate } = saved;
 
-    let file;
-    try {
-      file = createCertificate_(name, certDate);
-    } catch (err) {
-      console.error(err && err.stack ? err.stack : err);
-      return fail_('Could not generate the certificate: ' + (err.message || err));
-    }
-
-    sheet.getRange(rowNumber, RC.CERT + 1, 1, 4)
-      .setValues([[CERT_STATUS.ISSUED, file.getUrl(), "'" + certDate, file.getId()]]);
+    sheet.getRange(rowNumber, RC.CERT + 1, 1, 5)
+      .setValues([[CERT_STATUS.ISSUED, file.getUrl(), "'" + certDate, file.getId(), certNo]]);
 
     let emailError = '';
     try {
-      sendStudentEmail_(email, name, file.getBlob());
+      sendStudentEmail_(email, name, file.getBlob(), certNo);
     } catch (err) {
       emailError = err.message || String(err);
     }
     updateRequestLog_(String(reg[RC.ID]), [certDate, file.getUrl(), file.getId(),
-      emailError ? 'Issued — email failed: ' + emailError : 'Issued']);
+      emailError ? 'Issued — email failed: ' + emailError : 'Issued', certNo]);
 
     return {
       ok: true,
+      certNo: certNo,
+      certUrl: file.getUrl(),
       message: emailError
-        ? `Certificate created for ${name}, but the email failed (${emailError}). The student can submit the certificate form again to have it re-sent.`
-        : `Certificate issued and emailed to ${email}.`,
+        ? `Certificate ${certNo} created for ${name}, but the email failed (${emailError}). The student can submit the certificate form again to have it re-sent.`
+        : `Certificate ${certNo} issued and emailed to ${email}.`,
     };
   });
+}
+
+/**
+ * Admin certificate page: issue a certificate straight away (no request needed),
+ * email it to the student/parent and send a copy to the admin.
+ */
+function adminDirectIssue_(d) {
+  const studentName = cleanName_(d.studentName);
+  const parentName = cleanName_(d.parentName);
+  const email = normalizeEmail_(d.email);
+  const mobile = String(d.mobile || '').trim() ? normalizePhone_(d.mobile) : '';
+
+  if (!studentName) return fail_('Please enter the student name.');
+  if (!email) return fail_('Please enter a valid email address.');
+  if (String(d.mobile || '').trim() && !mobile) return fail_('Please enter a valid 10-digit mobile number, or leave it empty.');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const saved = saveCertificate_(d, studentName);
+    if (!saved.ok) return saved;
+    const { file, certNo, certDate } = saved;
+
+    // If this student is registered (same email + name), record it there too.
+    const regSheet = getSheet_(CONFIG.REGISTRATION_SHEET, REG_HEADERS);
+    const regRows = regSheet.getDataRange().getValues().slice(1);
+    const reg = regRows.find(r =>
+      normalizeEmail_(r[RC.EMAIL]) === email && nameKey_(r[RC.NAME]) === nameKey_(studentName));
+    const regId = reg ? String(reg[RC.ID]) : '';
+    if (reg) {
+      regSheet.getRange(regRows.indexOf(reg) + 2, RC.CERT + 1, 1, 5)
+        .setValues([[CERT_STATUS.ISSUED, file.getUrl(), "'" + certDate, file.getId(), certNo]]);
+    }
+
+    let emailError = '';
+    try {
+      sendStudentEmail_(email, studentName, file.getBlob(), certNo);
+    } catch (err) {
+      emailError = err.message || String(err);
+    }
+    let copyError = '';
+    try {
+      sendAdminCopy_(file.getBlob(), [
+        ['Certificate No', certNo], ['Student', studentName], ['Parent', parentName || '—'],
+        ['Sent to', email], ['Mobile', mobile || '—'], ['Registration ID', regId || 'Not registered'],
+        ['Date of issue', certDate], ['Drive link', `<a href="${esc_(file.getUrl())}">Open the certificate</a>`],
+      ], emailError);
+    } catch (err) {
+      copyError = err.message || String(err);
+    }
+
+    const certSheet = getSheet_(CONFIG.CERTIFICATE_SHEET, CERT_HEADERS);
+    const requestId = 'MHC-' + String(Math.max(certSheet.getLastRow(), 1)).padStart(4, '0');
+    certSheet.appendRow([
+      new Date(), requestId, safe_(studentName), safe_(email), mobile ? "'" + mobile : '',
+      regId || 'Direct (admin)', "'" + certDate, file.getUrl(), file.getId(),
+      emailError ? 'Issued directly — email failed: ' + emailError : 'Issued directly by admin', certNo,
+    ]);
+
+    let message = emailError
+      ? `Certificate ${certNo} was created for ${studentName}, but emailing ${email} failed (${emailError}).`
+      : `Certificate ${certNo} has been issued to ${studentName} and emailed to ${email}.`;
+    message += copyError ? ` The admin copy could not be sent (${copyError}).` : ' A copy was sent to the admin.';
+
+    return {
+      ok: true,
+      message: message,
+      certNo: certNo,
+      certUrl: file.getUrl(),
+      nextCertNo: nextCertNo_(),
+      certDate: todayCert_(),
+    };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function adminReject_(d) {
   return withStudent_(d.regId, (sheet, rowNumber, reg) => {
     if (certStatus_(reg) !== CERT_STATUS.REQUESTED) return fail_('There is no pending request to reject.');
     sheet.getRange(rowNumber, RC.CERT + 1).setValue(CERT_STATUS.REJECTED);
-    updateRequestLog_(String(reg[RC.ID]), ['', '', '', 'Rejected']);
+    updateRequestLog_(String(reg[RC.ID]), ['', '', '', 'Rejected', '']);
     return { ok: true, message: `Request from ${reg[RC.NAME]} rejected.` };
   });
 }
@@ -472,14 +517,14 @@ function withStudent_(regId, fn) {
   }
 }
 
-/** Updates the latest "Pending approval" log row for a registration (Certificate Date … Status). */
+/** Updates the latest "Pending approval" log row for a registration (Certificate Date … Certificate No). */
 function updateRequestLog_(regId, values) {
   const sheet = getSheet_(CONFIG.CERTIFICATE_SHEET, CERT_HEADERS);
   const rows = sheet.getDataRange().getValues();
   for (let i = rows.length - 1; i > 0; i--) {
     if (String(rows[i][5]) === regId && String(rows[i][9]) === 'Pending approval') {
       values[0] = values[0] ? "'" + values[0] : '';
-      sheet.getRange(i + 1, 7, 1, 4).setValues([values]);
+      sheet.getRange(i + 1, 7, 1, 5).setValues([values]);
       return;
     }
   }
@@ -500,6 +545,7 @@ function studentJson_(r) {
     certStatus: certStatus_(r),
     certUrl: String(r[RC.CERT_URL] || ''),
     certDate: fmtDate_(r[RC.CERT_DATE], CONFIG.DATE_FORMAT),
+    certNo: String(r[RC.CERT_NO] || ''),
   };
 }
 
@@ -513,116 +559,54 @@ function listTrainers_() {
 }
 
 /* ========================================================================== */
-/*  Certificate rendering                                                     */
+/*  Certificates: numbering + saving the image drawn by the admin page        */
 /* ========================================================================== */
 
+/** The number the next certificate will get, e.g. MH-CH-001. */
+function nextCertNo_() {
+  const last = Number(PropertiesService.getScriptProperties().getProperty('CERT_SEQ') || 0);
+  return CONFIG.CERT_NO_PREFIX + String(last + 1).padStart(CONFIG.CERT_NO_DIGITS, '0');
+}
+
+function todayCert_() {
+  return Utilities.formatDate(new Date(), CONFIG.TIMEZONE, CONFIG.DATE_FORMAT);
+}
+
 /**
- * Renders the certificate: template image as a slide background, name + date
- * as text boxes, exported to PNG via the Slides API, saved to Drive.
- * The temporary presentation is trashed afterwards.
+ * Checks the uploaded certificate (d.image = base64 JPEG/PNG, d.certNo, d.certDate),
+ * saves it to Drive and uses up its number. Call while holding the script lock.
+ * If the number was taken meanwhile, answers code "certno" with the new number,
+ * and the admin page redraws the certificate.
  */
-function createCertificate_(studentName, certDate) {
-  const L = LAYOUT;
-  if (!CONFIG.SLIDES_TEMPLATE_ID) {
-    throw new Error('Set CONFIG.SLIDES_TEMPLATE_ID (see "CERTIFICATE SLIDE" in the setup notes).');
+function saveCertificate_(d, studentName) {
+  const expected = nextCertNo_();
+  if (String(d.certNo || '') !== expected) {
+    return { ok: false, code: 'certno', certNo: expected, certDate: todayCert_(),
+      message: `The certificate number changed to ${expected}. Please try again.` };
   }
+  const certDate = String(d.certDate || '').replace(/\s+/g, ' ').trim().slice(0, 40) || todayCert_();
 
-  // The Slides API can't set a page size on new decks (they're always 16:9),
-  // so copy a deck that was set up once with the template's 1280×904 ratio.
-  const copy = DriveApp.getFileById(CONFIG.SLIDES_TEMPLATE_ID).makeCopy('tmp-certificate-' + Date.now());
-  const presId = copy.getId();
-
+  let bytes;
   try {
-    const deck = SlidesApp.openById(presId);
-    const pageW = deck.getPageWidth();
-    const pageH = deck.getPageHeight();
-    checkPageRatio_(pageW, pageH);
-
-    // Template pixels → slide points, measured from the real page size.
-    const kx = pageW / L.TEMPLATE_W;
-    const ky = pageH / L.TEMPLATE_H;
-    const fs = pageW / L.PAGE_W_PT; // font sizes in LAYOUT assume a 960 pt wide page
-    const box = (b) => [b.left * kx, b.top * ky, b.width * kx, b.height * ky];
-
-    const slides = deck.getSlides();
-    slides.slice(1).forEach(s => s.remove());
-    const slide = slides[0];
-    slide.getPageElements().forEach(el => el.remove());
-    slide.getBackground().setPictureFill(getTemplateBlob_());
-
-    // Student name
-    const nameShape = slide.insertTextBox(studentName, ...box(L.NAME_BOX));
-    styleText_(nameShape, L.NAME_FONT, nameFontSize_(studentName) * fs, L.NAME_COLOR, false);
-
-    const u = L.NAME_UNDERLINE;
-    const line1 = slide.insertLine(SlidesApp.LineCategory.STRAIGHT, u.x1 * kx, u.y * ky, u.x2 * kx, u.y * ky);
-    line1.getLineFill().setSolidFill(u.color);
-    line1.setWeight(u.weightPt * fs);
-
-    // Date (bottom-left)
-    const dateShape = slide.insertTextBox(certDate, ...box(L.DATE_VALUE_BOX));
-    styleText_(dateShape, L.DATE_FONT, L.DATE_VALUE_PT * fs, L.DATE_COLOR, false, true);
-
-    const dl = L.DATE_LINE;
-    const line2 = slide.insertLine(SlidesApp.LineCategory.STRAIGHT, dl.x1 * kx, dl.y * ky, dl.x2 * kx, dl.y * ky);
-    line2.getLineFill().setSolidFill(dl.color);
-    line2.setWeight(dl.weightPt * fs);
-
-    const labelShape = slide.insertTextBox(L.DATE_LABEL, ...box(L.DATE_LABEL_BOX));
-    styleText_(labelShape, L.DATE_FONT, L.DATE_LABEL_PT * fs, L.DATE_COLOR, true);
-
-    const pageId = slide.getObjectId();
-    deck.saveAndClose();
-
-    // Export the slide as a PNG (LARGE = 1600 px wide)
-    const thumb = Slides.Presentations.Pages.getThumbnail(presId, pageId, {
-      'thumbnailProperties.mimeType': 'PNG',
-      'thumbnailProperties.thumbnailSize': 'LARGE',
-    });
-    const png = UrlFetchApp.fetch(thumb.contentUrl).getBlob()
-      .setName(`Math Hacks Certificate - ${studentName}.png`);
-
-    return getCertFolder_().createFile(png);
-  } finally {
-    try { DriveApp.getFileById(presId).setTrashed(true); } catch (e) { /* ignore */ }
+    bytes = Utilities.base64Decode(String(d.image || ''));
+  } catch (err) {
+    bytes = [];
   }
-}
+  if (!bytes.length) return fail_('The certificate image is missing. Please reload the page and try again.');
+  if (bytes.length > CONFIG.MAX_CERT_IMAGE_BYTES) return fail_('The certificate image is too large.');
+  const isJpeg = (bytes[0] & 0xff) === 0xff && (bytes[1] & 0xff) === 0xd8;
+  const isPng = (bytes[0] & 0xff) === 0x89 && bytes[1] === 0x50;
+  if (!isJpeg && !isPng) return fail_('The certificate image is not a JPEG or PNG.');
 
-/** The slide must have the template's shape, or the image gets stretched. */
-function checkPageRatio_(pageW, pageH) {
-  const want = LAYOUT.TEMPLATE_W / LAYOUT.TEMPLATE_H; // 1.416
-  const got = pageW / pageH;
-  if (Math.abs(got - want) / want > 0.01) {
-    throw new Error(
-      `Certificate slide is ${Math.round(pageW)} × ${Math.round(pageH)} pt (ratio ${got.toFixed(3)}), ` +
-      `but the template needs ratio ${want.toFixed(3)}. In the Slides file set ` +
-      'File → Page setup → Custom → 960 × 678 points (or 1280 × 904 pixels).');
-  }
-}
+  const fileName = `${expected} - Math Hacks Certificate - ${studentName.replace(/[\\/:*?"<>|]/g, '')}.${isJpeg ? 'jpg' : 'png'}`;
+  const blob = Utilities.newBlob(bytes, isJpeg ? 'image/jpeg' : 'image/png', fileName);
+  const file = getCertFolder_().createFile(blob);
+  file.setDescription(`${expected} — ${studentName} — ${certDate}`);
 
-function styleText_(shape, font, sizePt, color, bold, italic) {
-  shape.setContentAlignment(SlidesApp.ContentAlignment.MIDDLE);
-  const text = shape.getText();
-  text.getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.CENTER);
-  text.getTextStyle()
-    .setFontFamily(font)
-    .setFontSize(sizePt)
-    .setForegroundColor(color)
-    .setBold(!!bold)
-    .setItalic(!!italic);
-}
-
-function nameFontSize_(name) {
-  const L = LAYOUT;
-  const n = name.length;
-  if (n <= 22) return L.NAME_MAX_PT;
-  return Math.max(L.NAME_MIN_PT, Math.round((L.NAME_MAX_PT * 22) / n));
-}
-
-function getTemplateBlob_() {
-  if (CONFIG.TEMPLATE_FILE_ID) return DriveApp.getFileById(CONFIG.TEMPLATE_FILE_ID).getBlob();
-  if (CONFIG.TEMPLATE_URL) return UrlFetchApp.fetch(CONFIG.TEMPLATE_URL).getBlob();
-  throw new Error('Set CONFIG.TEMPLATE_FILE_ID (or CONFIG.TEMPLATE_URL) to the certificate template.');
+  // The number is used once the file exists.
+  const seq = Number(expected.slice(CONFIG.CERT_NO_PREFIX.length));
+  PropertiesService.getScriptProperties().setProperty('CERT_SEQ', String(seq));
+  return { ok: true, file: file, certNo: expected, certDate: certDate };
 }
 
 function getCertFolder_() {
@@ -644,7 +628,7 @@ function getCertFolder_() {
 /*  Emails                                                                    */
 /* ========================================================================== */
 
-function sendStudentEmail_(to, studentName, pngBlob) {
+function sendStudentEmail_(to, studentName, blob, certNo) {
   const name = esc_(studentName);
   MailApp.sendEmail({
     to: to,
@@ -656,13 +640,28 @@ function sendStudentEmail_(to, studentName, pngBlob) {
         <div style="height:4px;background:linear-gradient(90deg,#c8912a,#e2b23c,#1f8a7e)"></div>
         <h2 style="font-weight:normal;margin:24px 0 8px">Congratulations, ${name}! 🎉</h2>
         <p>You have successfully completed the <b>Vedic Mathematics course</b> at ${esc_(CONFIG.ACADEMY_NAME)}.
-           Your course completion certificate is attached to this email.</p>
+           Your course completion certificate${certNo ? ` (No. <b>${esc_(certNo)}</b>)` : ''} is attached to this email.</p>
         <p>We are proud of your dedication and wish you continued growth, confidence and success
            in your mathematical journey.</p>
         <p style="margin-top:28px">Warm regards,<br><b>Kiruthika R</b><br>Founder &amp; Director, ${esc_(CONFIG.ACADEMY_NAME)}</p>
         <p style="font-size:12px;color:#6b6555;margin-top:28px">Math Hacks — Smart way to success</p>
       </div>`,
-    attachments: [pngBlob],
+    attachments: [blob],
+  });
+}
+
+/** Copy of a directly issued certificate for the admin. */
+function sendAdminCopy_(blob, rows, emailError) {
+  const certNo = rows[0][1];
+  const student = rows[1][1];
+  MailApp.sendEmail({
+    to: CONFIG.ADMIN_EMAIL,
+    name: CONFIG.ACADEMY_NAME,
+    subject: `Copy: certificate ${certNo} issued to ${student}`,
+    htmlBody: adminTable_(emailError
+      ? `Certificate issued, but the email to the student FAILED: ${emailError}`
+      : 'Course certificate issued — your copy', rows, true),
+    attachments: [blob],
   });
 }
 
@@ -689,21 +688,10 @@ function setup() {
   getSheet_(CONFIG.CERTIFICATE_SHEET, CERT_HEADERS);
   getSheet_(CONFIG.TRAINER_SHEET, TRAINER_HEADERS);
   const folder = getCertFolder_();
-  getTemplateBlob_(); // fails early if the template isn't configured
-  if (!CONFIG.SLIDES_TEMPLATE_ID) throw new Error('Set CONFIG.SLIDES_TEMPLATE_ID (setup step 3b).');
-  const deck = SlidesApp.openById(CONFIG.SLIDES_TEMPLATE_ID);
-  checkPageRatio_(deck.getPageWidth(), deck.getPageHeight());
   if (!PropertiesService.getScriptProperties().getProperty('ADMIN_PASS')) {
-    console.warn('ADMIN_PASS is not set yet — the admin page will not open (setup step 3c).');
+    console.warn('ADMIN_PASS is not set yet — the admin pages will not open (setup step 2).');
   }
-  console.log('Setup complete. Certificates folder: ' + folder.getUrl());
-}
-
-/** Renders a sample certificate into the Drive folder so you can check placement. */
-function testCertificate() {
-  const date = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, CONFIG.DATE_FORMAT);
-  const file = createCertificate_('Aarav Krishnamurthy', date);
-  console.log('Sample certificate: ' + file.getUrl());
+  console.log('Setup complete. Certificates folder: ' + folder.getUrl() + '. Next certificate number: ' + nextCertNo_());
 }
 
 /* ========================================================================== */
