@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { navLinks } from '../../data/content'
+import { navLinks, enrollCta } from '../../data/content'
 import { Brand } from '../ui/Brand'
 import { Button } from '../ui/primitives'
 
@@ -42,9 +42,7 @@ export default function Header() {
 
         <div className="flex items-center gap-3">
           <div className="hidden sm:block">
-            <Button href="#enroll" className="px-5 py-3">
-              Book a free demo
-            </Button>
+            <Button href={enrollCta.href} className="px-5 py-3">{enrollCta.label}</Button>
           </div>
           <button
             type="button"
@@ -81,12 +79,11 @@ export default function Header() {
             </li>
           ))}
           <li className="border-t border-ink/10 pt-5 pb-7 sm:hidden">
-            <Button href="#enroll" className="w-full">
-              Book a free demo
-            </Button>
+            <Button href={enrollCta.href} className="w-full">{enrollCta.label}</Button>
           </li>
         </ul>
       </nav>
+      <span aria-hidden="true" className="scroll-progress absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-gold via-gold-bright to-teal" />
     </header>
   )
 }

@@ -1,4 +1,4 @@
-import { navLinks } from '../../data/content'
+import { contact, navLinks } from '../../data/content'
 import { Brand } from '../ui/Brand'
 
 const year = new Date().getFullYear()
@@ -21,7 +21,12 @@ export default function Footer() {
             ))}
           </ul>
         </nav>
-        <p className="text-xs text-paper/50">© {year} Math Hacks. Smart way to success.</p>
+        <div className="text-xs text-paper/50 md:text-right">
+          <a href={contact.phoneHref} className="block text-sm font-semibold text-gold-bright hover:text-gold-soft">
+            Contact: {contact.phone}
+          </a>
+          <p className="mt-2">© {year} Math Hacks. Smart way to success.</p>
+        </div>
       </div>
     </footer>
   )

@@ -1,13 +1,16 @@
 import Audience from './components/sections/Audience'
 import Benefits from './components/sections/Benefits'
+import Challenge from './components/sections/Challenge'
 import ClosingCta from './components/sections/ClosingCta'
-import DemoReasons from './components/sections/DemoReasons'
+import Compare from './components/sections/Compare'
+import Course from './components/sections/Course'
 import Footer from './components/sections/Footer'
 import Header from './components/sections/Header'
 import Hero from './components/sections/Hero'
 import Method from './components/sections/Method'
 import Ticker from './components/sections/Ticker'
 import Trainer from './components/sections/Trainer'
+import World from './components/sections/World'
 
 function App() {
   return (
@@ -19,7 +22,7 @@ function App() {
         Skip to content
       </a>
       <a
-        href="#enroll"
+        href="/register/"
         className="group block bg-gold-bright px-4 py-2.5 text-center text-[0.8rem] font-semibold text-ink sm:text-sm"
       >
         <span className="mr-2">★</span>
@@ -33,9 +36,12 @@ function App() {
         <Ticker />
         <Method />
         <Benefits />
+        <Challenge />
+        <Compare />
+        <Course />
+        <World />
         <Audience />
         <Trainer />
-        <DemoReasons />
         <ClosingCta />
       </main>
       <Footer />

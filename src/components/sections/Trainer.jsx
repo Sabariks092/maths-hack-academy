@@ -1,38 +1,23 @@
-import { trainer } from '../../data/content'
-import { Diamond, Reveal, SectionLabel } from '../ui/primitives'
+import { contact, trainer, enrollCta } from '../../data/content'
+import Icon from '../ui/Icon'
+import TrainerIllustration from '../ui/TrainerIllustration'
+import { Button, Diamond, Reveal, SectionHeading } from '../ui/primitives'
 
 export default function Trainer() {
   return (
     <section id="trainer" className="bg-paper-deep py-24 md:py-32">
       <div className="container-page grid items-start gap-14 lg:grid-cols-12 lg:gap-12">
-        <Reveal className="lg:col-span-5">
-          {/* TODO: swap the monogram for a photo of the trainer when one is available */}
-          <figure className="relative mx-auto max-w-sm lg:sticky lg:top-28">
-            <div className="grid aspect-[4/5] place-items-center rounded-t-full border border-ink/10 bg-teal text-paper">
-              <div className="text-center">
-                <p className="font-display text-[7rem] leading-none font-light italic tracking-[-0.04em] text-gold-soft">
-                  {trainer.initials}
-                </p>
-                <p className="mt-4 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-paper/70">
-                  Vedic Maths Trainer
-                </p>
-              </div>
-            </div>
-            <figcaption className="mt-5 border-t border-ink/15 pt-4">
-              <p className="font-display text-2xl">{trainer.name}</p>
-              <p className="mt-1 text-sm text-muted">{trainer.credentials}</p>
-              <p className="mt-1 text-sm font-semibold text-teal">{trainer.role}</p>
-            </figcaption>
-          </figure>
-        </Reveal>
-
         <div className="lg:col-span-7 lg:pt-6">
-          <Reveal>
-            <SectionLabel index="04" label="About the trainer" />
-            <h2 className="mt-8 font-display text-[clamp(2.25rem,4.6vw,3.9rem)] leading-[1.04] font-light tracking-[-0.02em] text-balance">
-              Meet <em className="italic text-gold">{trainer.name}</em>
-            </h2>
-          </Reveal>
+          <SectionHeading
+            index="08"
+            label="About the trainer"
+            tagline={trainer.title}
+            title={
+              <>
+                Meet <em>{trainer.name}</em>
+              </>
+            }
+          />
 
           <Reveal delay={120} className="mt-8 grid gap-6 text-[1.05rem] leading-relaxed text-ink-soft">
             {trainer.paragraphs.map((p) => (
@@ -52,8 +37,29 @@ export default function Trainer() {
                 </li>
               ))}
             </ul>
+            <div className="mt-12 flex flex-wrap items-center gap-6">
+              <Button href={enrollCta.href}>{enrollCta.label}</Button>
+              <a href={contact.phoneHref} className="group inline-flex items-center gap-3 text-sm font-semibold text-ink">
+                <span className="grid h-10 w-10 place-items-center rounded-full border border-ink/20 transition-colors group-hover:border-gold group-hover:bg-gold-bright">
+                  <Icon name="phone" className="h-4 w-4" />
+                </span>
+                Contact: {contact.phone}
+              </a>
+            </div>
           </Reveal>
         </div>
+        <Reveal variant="right" className="lg:col-span-5">
+          <figure className="relative mx-auto max-w-md lg:sticky lg:top-28">
+            <div className="overflow-hidden rounded-t-full border border-ink/10 bg-[#f6e3b4]">
+              <TrainerIllustration className="block aspect-[485/440] w-full" />
+            </div>
+            <figcaption className="mt-5 border-t border-ink/15 pt-4">
+              <p className="font-display text-2xl">{trainer.name}</p>
+              <p className="mt-1 text-sm text-muted">{trainer.credentials}</p>
+              <p className="mt-1 text-sm font-semibold text-teal">{trainer.role}</p>
+            </figcaption>
+          </figure>
+        </Reveal>
       </div>
     </section>
   )
