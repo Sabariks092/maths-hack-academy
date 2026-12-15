@@ -22,7 +22,7 @@
  *
  *  CERTIFICATES
  *  ------------
- *  The certificate image (name in Fidelio ND, date, number on the template
+ *  The certificate image (name in Fidelio MN, date, number on the template
  *  public/certificate-template-blank.png) is drawn in the admin's browser and
  *  uploaded here; this script saves it to Drive and emails it. Every new
  *  certificate gets the next number MH-CH-001, MH-CH-002, … (Script property

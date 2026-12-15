@@ -4,7 +4,7 @@
  * with the sample date and certificate number removed.
  *
  * Rendering happens here, not in Apps Script, because Google Slides can only
- * use Google Fonts and the student name is set in Fidelio ND.
+ * use Google Fonts and the student name is set in Fidelio MN.
  */
 
 export const TEMPLATE_URL = '/certificate-template-blank.png'
@@ -12,22 +12,13 @@ const W = 2000
 const H = 1414
 
 /*
- * Fidelio ND is a licensed font (Neufville Digital): put the file in
- * public/fonts/ with one of these names. A copy installed on the admin's
- * computer also works.
+ * Fidelio MN (Mecanorma) is a commercial font: the site needs a licence that
+ * covers web use. The file lives in public/fonts/.
  */
-const NAME_FAMILY = 'Fidelio ND (certificate)'
-const NAME_SOURCES = [
-  'local("Fidelio ND")',
-  'local("FidelioND")',
-  'local("FidelioND-Regular")',
-  'url("/fonts/FidelioND.woff2") format("woff2")',
-  'url("/fonts/FidelioND.woff") format("woff")',
-  'url("/fonts/FidelioND.otf") format("opentype")',
-  'url("/fonts/FidelioND.ttf") format("truetype")',
-].join(', ')
+const NAME_FAMILY = 'Fidelio MN (certificate)'
+const NAME_SOURCES = 'url("/fonts/FidelioMN.ttf") format("truetype")'
 export const NAME_FONT_MISSING =
-  'The Fidelio ND font was not found. Add the font file as public/fonts/FidelioND.woff2 (or .otf / .ttf) and redeploy before issuing certificates.'
+  'The Fidelio font could not be loaded (public/fonts/FidelioMN.ttf). Check your connection and reload the page before issuing certificates.'
 const NAME_FALLBACK = 'Pinyon Script' // loaded by the admin pages; preview only
 const SERIF = 'Playfair Display' // matches the template's lettering
 
