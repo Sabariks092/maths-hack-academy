@@ -42,15 +42,17 @@ export default function Method() {
           </Reveal>
         </div>
 
+
+
         {/* Objectives of the program (course document) */}
-        <div className="mt-20 grid gap-10 border-t border-ink/15 pt-14 lg:grid-cols-12 lg:gap-10">
-          <Reveal variant="left" className="lg:col-span-4">
+        <div className="mt-20 gap-10 border-ink/15 pt-14  lg:gap-10">
+          <Reveal variant="left" className="mb-8">
             <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-muted">Objectives of the program</p>
             <h3 className="mt-3 font-display text-[1.9rem] leading-tight font-light">
               The program <em className="text-gold italic">aims to</em>
             </h3>
           </Reveal>
-          <ol className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
+          <ol className="grid gap-3 sm:grid-cols-3 lg:col-span-12">
             {objectives.map((item, i) => (
               <Reveal
                 as="li"

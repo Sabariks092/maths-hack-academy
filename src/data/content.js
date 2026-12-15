@@ -66,7 +66,6 @@ export const objectives = [
   "Increase students' confidence in Mathematics",
   'Strengthen problem-solving abilities',
   'Prepare students for Olympiads and Competitive examinations',
-  'Create interest and enthusiasm towards Mathematics',
 ]
 
 export const curriculumNote =
