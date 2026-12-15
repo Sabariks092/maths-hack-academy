@@ -1,6 +1,5 @@
 import { contact, trainer, enrollCta } from '../../data/content'
 import Icon from '../ui/Icon'
-import TrainerIllustration from '../ui/TrainerIllustration'
 import { Button, Diamond, Reveal, SectionHeading } from '../ui/primitives'
 
 export default function Trainer() {
@@ -51,7 +50,14 @@ export default function Trainer() {
         <Reveal variant="right" className="lg:col-span-5">
           <figure className="relative mx-auto max-w-md lg:sticky lg:top-28">
             <div className="overflow-hidden rounded-t-full border border-ink/10 bg-[#f6e3b4]">
-              <TrainerIllustration className="block aspect-[485/440] w-full" />
+              <img
+                src="/assets/trainer-illustration.webp"
+                alt="Illustration of a smiling Vedic Maths teacher in glasses, holding a tablet and pointing at a chalkboard that shows 25² = 625 and 48 × 12 = 576"
+                width="970"
+                height="880"
+                loading="lazy"
+                className="block aspect-[485/440] w-full object-cover mix-blend-multiply"
+              />
             </div>
             <figcaption className="mt-5 border-t border-ink/15 pt-4">
               <p className="font-display text-2xl">{trainer.name}</p>
