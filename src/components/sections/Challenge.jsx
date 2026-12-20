@@ -1,12 +1,35 @@
 import { useEffect, useState } from 'react'
-import { challenges, painPoints, taglines, enrollCta } from '../../data/content'
+import { challenges, painPoints, enrollCta } from '../../data/content'
+import { DemoNote } from '../ui/Demo'
 import Icon from '../ui/Icon'
 import { Button, Reveal, SectionHeading } from '../ui/primitives'
+import { DigitsArt } from '../ui/SectionArt'
 
 const SECONDS = 5
 const RING = 2 * Math.PI * 52
+const stepTitle = 'font-display text-[1.9rem] leading-tight font-light text-balance'
 
-/** Poster challenges: a 5-second countdown, then the answer and the Vedic steps. */
+/** Draws ∛ itself: the display font has no such glyph and the fallback collides with the digits. */
+function Sum({ text }) {
+  if (!text.startsWith('∛')) return text
+  return (
+    <span className="whitespace-nowrap">
+      <span className="sr-only">cube root of {text.slice(1)}</span>
+      <span aria-hidden="true">
+        <svg viewBox="0 0 60 100" className="mr-[0.06em] inline-block h-[0.95em] w-[0.57em] align-[-0.16em]" fill="none" stroke="currentColor" strokeWidth="6">
+          <path d="M2 58h11l14 36L46 6h14" />
+          <path d="M6 10h16L13 23c15-2 13 19-8 14" strokeWidth="5" />
+        </svg>
+        {text.slice(1)}
+      </span>
+    </span>
+  )
+}
+
+/**
+ * The poster's argument in four beats: try the sum in 5 seconds, it's not possible
+ * the normal way, does your child struggle with…, then the solution is Vedic Maths.
+ */
 export default function Challenge() {
   const [active, setActive] = useState(challenges[0].id)
   const [left, setLeft] = useState(null) // null = not started, then 5 … 0
@@ -26,38 +49,21 @@ export default function Challenge() {
   const start = () => setLeft(SECONDS)
 
   return (
-    <section id="challenge" className="relative overflow-hidden bg-ink py-24 text-paper md:py-32">
+    <section id="challenge" className="relative isolate overflow-hidden bg-ink py-24 text-paper md:py-32">
+      <DigitsArt />
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 -left-40 h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgb(226_178_60/0.16),transparent_65%)]" />
-      <div className="container-page relative grid gap-16 lg:grid-cols-12 lg:gap-12">
+      <div className="container-page relative grid items-center gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <SectionHeading
-            index="03"
+            index="08"
             label="The 5-second challenge"
             tone="light"
-            tagline={taglines.challenge}
             title={
               <>
                 Can your child solve this sum in <em>5 seconds?</em>
               </>
             }
           />
-
-          <Reveal delay={260} className="mt-10">
-            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-paper/60">Does your child</p>
-            <ul className="mt-4 grid gap-3">
-              {painPoints.map((point) => (
-                <li key={point} className="flex items-center gap-3 text-[1.05rem] text-paper/90">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold-bright text-ink">
-                    <Icon name="check" className="h-4 w-4" />
-                  </span>
-                  {point}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-8 text-[1.05rem] leading-relaxed text-paper/75">
-              It's not possible in normal multiplication — <span className="font-semibold text-gold-bright">but it is possible through Vedic Maths!</span>
-            </p>
-          </Reveal>
         </div>
 
         <Reveal variant="zoom" delay={150} className="lg:col-span-7">
@@ -70,21 +76,21 @@ export default function Challenge() {
                   role="tab"
                   aria-selected={c.id === active}
                   onClick={() => pick(c.id)}
-                  className={`px-4 py-2 text-xs font-semibold tracking-wide transition-colors ${
+                  className={`min-h-11 px-4 py-2 text-sm font-semibold transition-colors ${
                     c.id === active ? 'bg-gold-bright text-ink' : 'border border-paper/25 text-paper/80 hover:border-paper'
                   }`}
                 >
-                  {c.label}: {c.question}
+                  {c.label}: <Sum text={c.question} />
                 </button>
               ))}
             </div>
 
             <div className="mt-10 grid items-center gap-8 sm:grid-cols-[1fr_auto]">
               <div>
-                <p className="font-display text-[clamp(2.2rem,5vw,3.6rem)] leading-none font-light tracking-tight">
-                  {challenge.question}
+                <p className="font-display text-[clamp(2.1rem,3.9vw,4.2rem)] lg:max-xl:text-[2.2rem] whitespace-nowrap leading-none font-light tracking-tight">
+                  <Sum text={challenge.question} />
                 </p>
-                <p className="mt-4 font-display text-[clamp(2rem,4.6vw,3.2rem)] leading-none" aria-live="polite">
+                <p className="mt-4 font-display text-[clamp(2rem,3.7vw,3.8rem)] whitespace-nowrap leading-none" aria-live="polite">
                   ={' '}
                   {phase === 'done' ? (
                     <span key={challenge.id} className="animate-fade-up inline-block text-gold-bright">
@@ -101,7 +107,7 @@ export default function Challenge() {
                 type="button"
                 onClick={start}
                 disabled={phase === 'running'}
-                className="group relative mx-auto grid h-32 w-32 place-items-center disabled:cursor-default"
+                className="group relative mx-auto grid h-32 w-32 xl:h-40 xl:w-40 place-items-center disabled:cursor-default"
                 aria-label={phase === 'running' ? `${left} seconds left` : 'Start the 5-second timer'}
               >
                 <svg viewBox="0 0 120 120" className="absolute inset-0 -rotate-90" aria-hidden="true">
@@ -149,18 +155,51 @@ export default function Challenge() {
                   ))}
                 </ol>
               ) : (
-                <p className="text-sm text-paper/60">
+                <p className="text-paper/75">
                   {phase === 'running' ? 'Think fast…' : 'Press the timer, try it in 5 seconds, then see the Vedic way.'}
                 </p>
               )}
             </div>
           </div>
+        </Reveal>
+      </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-5">
+      <div className="container-page relative mt-12 lg:mt-16">
+        <div className="grid border border-paper/15 lg:grid-cols-3">
+        <Reveal className="flex flex-col justify-between gap-8 p-8 lg:p-10">
+          <h3 className={stepTitle}>
+            It's not possible in <em className="text-gold-soft italic">normal multiplication</em>
+          </h3>
+          <p aria-hidden="true" className="relative w-fit font-hand text-[2.4rem] leading-none whitespace-nowrap text-paper/75 after:absolute after:-inset-x-2 after:top-1/2 after:h-[3px] after:-rotate-6 after:bg-gold-bright">
+            {challenges[0].question}
+          </p>
+        </Reveal>
+
+        <Reveal delay={120} className="border-paper/15 p-8 max-lg:border-y lg:border-x lg:p-10">
+          <h3 className={stepTitle}>Does your child</h3>
+          <ul className="mt-6 grid gap-3">
+            {painPoints.map((point) => (
+              <li key={point} className="flex items-center gap-3 text-[1.05rem] text-paper/90">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold-bright text-ink">
+                  <Icon name="check" className="h-4 w-4" />
+                </span>
+                {point}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+
+        <Reveal delay={240} className="bg-paper/[0.05] p-8 lg:p-10">
+          <h3 className={stepTitle}>
+            Then the solution is <em className="text-gold-bright italic">Vedic Maths!</em>
+          </h3>
+          <DemoNote tone="light" className="mt-6" />
+          <div className="mt-6 flex flex-wrap items-center gap-5">
             <Button href={enrollCta.href} variant="gold">{enrollCta.label}</Button>
             <p className="font-hand text-2xl text-gold-soft">Seats are filling fast!</p>
           </div>
         </Reveal>
+        </div>
       </div>
     </section>
   )

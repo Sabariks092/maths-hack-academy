@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '../index.css'
 import { ErrorNote, Field, FormPage, Honeypot, SubmitButton, SuccessPanel } from '../components/forms/formKit'
 import { PHONE_PATTERN, useSheetForm } from '../components/forms/sheetForm'
+import { demoClass, onlineCourse } from '../data/content'
 
 const initial = { studentName: '', parentName: '', mobile: '', email: '', dob: '', message: '', website: '' }
 const today = new Date().toISOString().slice(0, 10)
@@ -12,9 +13,9 @@ function RegisterPage() {
 
   return (
     <FormPage
-      eyebrow="Student registration"
+      eyebrow={onlineCourse}
       title="Register for Vedic Maths classes"
-      intro="Fill in the details below and our team will get in touch with you shortly."
+      intro={`${demoClass.title} - ${demoClass.text}. Fill in the details below and our team will get in touch with you shortly.`}
     >
       {status.state === 'success' ? (
         <SuccessPanel

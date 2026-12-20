@@ -1,20 +1,30 @@
-import { courseFeatures, coursePillars, outcomes, taglines, enrollCta } from '../../data/content'
+import { courseFeatures, coursePillars, taglines, onlineCourse, uniquePoints } from '../../data/content'
 import Icon from '../ui/Icon'
-import { Button, Diamond, Reveal, SectionHeading } from '../ui/primitives'
+import { Diamond, Reveal, SectionHeading } from '../ui/primitives'
+import { CubesArt } from '../ui/SectionArt'
+import { BatchFigure, HoursFigure, LevelsFigure } from './CourseFigures'
+
+// same order as uniquePoints
+const figures = [
+  { Figure: BatchFigure, tint: 'bg-gold-soft' },
+  { Figure: HoursFigure, tint: 'bg-teal-soft' },
+  { Figure: LevelsFigure, tint: 'bg-gold-bright' },
+]
 
 export default function Course() {
   return (
-    <section id="course" className="relative overflow-hidden bg-paper-deep py-24 md:py-32">
+    <section id="course" className="relative isolate overflow-hidden bg-paper-deep py-20 md:py-28">
+      <CubesArt />
       <div className="container-page">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <SectionHeading
             className="lg:col-span-7"
-            index="05"
-            label="The course"
+            index="04"
+            label={onlineCourse}
             tagline={taglines.course}
             title={
               <>
-                What makes our Vedic Maths course <em>special and unique</em>
+                What makes us <em>unique?</em>
               </>
             }
           />
@@ -29,52 +39,48 @@ export default function Course() {
           </Reveal>
         </div>
 
-        {/* the 10 features */}
-        <ol className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {courseFeatures.map((f, i) => (
-            <Reveal
-              as="li"
-              key={f.title}
-              variant="zoom"
-              delay={(i % 5) * 80}
-              className="lift group relative overflow-hidden border border-ink/10 bg-[#fffcf3] px-5 pt-6 pb-6 hover:border-gold/60"
-            >
-              <span className="absolute top-3 right-4 font-display text-4xl font-light text-ink/[0.07] italic transition-colors duration-500 group-hover:text-gold/30">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-ink text-gold-bright transition-transform duration-500 group-hover:rotate-[12deg] group-hover:scale-110">
-                <Icon name={f.icon} />
-              </span>
-              <p className="mt-5 font-display text-[1.2rem] leading-snug">{f.title}</p>
-              {f.text && <p className="mt-1 text-sm text-muted">{f.text}</p>}
-              <span className="absolute bottom-0 left-0 h-1 w-0 bg-gradient-to-r from-gold to-gold-bright transition-[width] duration-500 group-hover:w-full" />
-            </Reveal>
-          ))}
+        {/* the 3 headline points, each with a drawing of its claim */}
+        <ol className="mt-14 grid gap-6 lg:grid-cols-3">
+          {uniquePoints.map((p, i) => {
+            const { Figure, tint } = figures[i]
+            return (
+              <Reveal as="li" key={p.title} delay={i * 110} className="lift flex flex-col border border-ink/10 bg-[#fffcf3]">
+                <div className={`h-52 px-6 pt-6 xl:h-60 ${tint} ${i < 2 ? 'pb-6' : ''}`}>
+                  <Figure />
+                </div>
+                <div className="relative flex-1 px-7 pt-9 pb-9 sm:px-9">
+                  <span className="absolute -top-8 right-7 grid h-16 w-16 place-items-center rounded-full border border-gold/50 bg-[#fffcf3] pr-1 font-display text-4xl leading-none font-light text-gold italic">
+                    {i + 1}
+                  </span>
+                  <h3 className="pr-14 font-display text-[1.75rem] leading-tight text-balance xl:text-[1.9rem]">{p.title}</h3>
+                  <p className="mt-3 text-[1.08rem] leading-relaxed font-semibold text-teal-deep">{p.lead}</p>
+                  {p.text && <p className="mt-1 text-[1.02rem] leading-relaxed text-ink-soft">{p.text}</p>}
+                </div>
+              </Reveal>
+            )
+          })}
         </ol>
 
-        {/* outcomes */}
-        <div className="mt-20 grid gap-10 border-t border-ink/15 pt-14 lg:grid-cols-12">
-          <Reveal variant="left" className="lg:col-span-4">
-            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-muted">Benefits to students</p>
-            <h3 className="mt-3 font-display text-[1.9rem] leading-tight font-light">
-              Students completing the course <em className="text-gold italic">will be able to</em>
-            </h3>
-            <Button href={enrollCta.href} className="mt-8">{enrollCta.label}</Button>
-          </Reveal>
-          <ul className="grid gap-x-10 sm:grid-cols-2 lg:col-span-8">
-            {outcomes.map((item, i) => (
-              <Reveal
-                as="li"
-                key={item}
-                delay={i * 70}
-                className="flex items-start gap-4 border-b border-ink/10 py-5 text-[1.02rem] text-ink"
-              >
-                <Icon name="check" className="mt-0.5 h-6 w-6 shrink-0 text-teal" />
-                {item}
-              </Reveal>
-            ))}
-          </ul>
-        </div>
+        {/* what every course includes: a ticked page from a spiral notebook */}
+        <Reveal className="mt-6 border border-ink/10 bg-[#fffcf3]">
+          <div aria-hidden="true" className="h-9 border-b border-ink/10 bg-[radial-gradient(circle,var(--color-paper-deep)_6px,rgb(22_21_15/0.25)_6.5px,transparent_7.5px)] bg-[length:32px_36px] bg-center" />
+          <div className="grid gap-x-10 px-6 py-8 sm:px-9 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-center lg:py-10">
+            <h3 className="-rotate-3 font-hand text-[2.4rem] leading-[0.95] text-teal-deep">Every course includes</h3>
+            <ul className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:mt-0 xl:grid-cols-3">
+              {courseFeatures.map((f) => (
+                <li key={f.title} className="flex items-center gap-4 border-b border-dashed border-ink/25 py-4">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold-soft">
+                    <Icon name={f.icon} className="h-6 w-6" />
+                  </span>
+                  <span className="flex-1 font-display text-[1.25rem] leading-snug">{f.title}</span>
+                  <svg viewBox="0 0 28 24" className="h-6 w-7 shrink-0 text-teal" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 13c3 2 5 5 6 8C13 13 18 7 25 3" />
+                  </svg>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
       </div>
     </section>
   )

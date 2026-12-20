@@ -1,13 +1,15 @@
 import { benefits, taglines, enrollCta } from '../../data/content'
 import Icon from '../ui/Icon'
 import { Button, Reveal, SectionHeading } from '../ui/primitives'
+import { ProtractorArt } from '../ui/SectionArt'
 
 export default function Benefits() {
   return (
-    <section id="why" className="bg-paper-deep py-24 md:py-32">
+    <section id="why" className="relative isolate bg-paper-deep py-24 md:py-32">
+      <ProtractorArt />
       <div className="container-page grid gap-16 lg:grid-cols-12 lg:gap-12">
         <Reveal variant="zoom" className="lg:col-span-5">
-          <figure className="relative mx-auto max-w-md lg:sticky lg:top-28">
+          <figure className="relative mx-auto max-w-md lg:sticky lg:max-w-none lg:top-28">
             <div className="overflow-hidden rounded-t-full border border-ink/10 bg-[#f6e3b4]">
               <img
                 src="/assets/learner-illustration.png"
@@ -19,7 +21,7 @@ export default function Benefits() {
               />
             </div>
             <figcaption className="mt-5 flex items-baseline justify-between gap-4 border-t border-ink/15 pt-4">
-              <span className="font-hand text-2xl text-teal">36 × 25 = 900</span>
+              <span className="font-hand text-2xl whitespace-nowrap text-teal">36 × 25 = 900</span>
               <span className="text-right text-xs uppercase tracking-[0.18em] text-muted">Learn Vedic Maths in 24 hrs</span>
             </figcaption>
           </figure>
@@ -50,7 +52,7 @@ export default function Benefits() {
                 <span className="font-display text-3xl font-light italic text-gold sm:text-4xl">{i + 1}</span>
                 <div>
                   <h3 className="font-display text-xl sm:text-[1.6rem] sm:leading-tight">{b.title}</h3>
-                  <p className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-muted">{b.text}</p>
+                  <p className="mt-2 max-w-xl text-[0.95rem] leading-relaxed text-muted">{b.text}</p>
                 </div>
                 <span className="grid h-12 w-12 place-items-center rounded-full border border-ink/20 text-ink transition-all duration-500 group-hover:rotate-[20deg] group-hover:border-gold-bright group-hover:bg-gold-bright">
                   <Icon name={b.icon} />

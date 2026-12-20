@@ -10,7 +10,6 @@ export const brand = {
 export const taglines = {
   method: 'Maths made easy by Vedic Maths',
   benefits: 'Learn Smart, Calculate Fast',
-  challenge: 'Then the solution is here',
   compare: 'Know the difference',
   course: 'Learn Smart. Calculate Fast. Succeed Always.',
   world: 'We are making Maths easy',
@@ -22,6 +21,31 @@ export const contact = {
   phoneHref: 'tel:+917010269252',
 }
 
+export const socialLinks = [
+  { icon: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/mathhacks_vedicmaths' },
+  { icon: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/share/1R3HDyLduS/' },
+]
+
+// Campaign lines repeated across the site.
+export const onlineCourse = 'Vedic Maths - Online Course'
+export const demoClass = {
+  title: 'Free Demo Class Available',
+  text: 'Attend and Experience the Magic of VEDIC MATHS Yourself',
+}
+
+// Floating badge, bottom left.
+export const certificateBadge = { title: 'Certificate Provided', text: 'On course completion' }
+
+// Student review videos on Cloudinary, shown side by side.
+export const feedbackVideos = [
+  { id: 'v1797761968/1000042900_kpbn8e', name: 'Akilesh', detail: 'Regular batch' },
+  { id: 'v1797762247/1000045031_gw8nop', name: 'Hemasri', detail: 'Regular batch' },
+]
+
+// Written feedback for the scrolling cards. Real quotes only, one per line:
+//   { text: 'What the student said', name: 'Student name', detail: 'Grade 6' },
+export const studentFeedback = []
+
 // The one call to action used across the site: the registration form.
 export const enrollCta = {
   href: '/register/',
@@ -29,22 +53,25 @@ export const enrollCta = {
 }
 
 export const navLinks = [
-  { href: '#method', label: 'The method' },
-  { href: '#why', label: 'Why Vedic Maths' },
-  { href: '#compare', label: 'Vedic vs Abacus' },
-  { href: '#course', label: 'The course' },
+  { href: '#method', label: 'What is Vedic Maths' },
+  { href: '#why', label: 'Benefits' },
   { href: '#who', label: 'Who can learn' },
-  { href: '#trainer', label: 'The trainer' },
+  { href: '#course', label: 'Why us' },
+  { href: '#world', label: 'Vedic Maths around the world' },
+  { href: '#trainer', label: 'About the trainer' },
 ]
 
 // Short promises that run through the ticker under the hero.
 export const tickerPhrases = [
+  `★ ${demoClass.title} ★`,
+  onlineCourse,
   '★ Learn Vedic Maths in 24 hours ★',
   'Faster. Smarter. Better.',
   'Proven techniques, easy to learn',
   'Fast, easy, fun learning',
   'Ancient techniques, modern success',
   'Learn Smart. Calculate Fast. Succeed Always.',
+  demoClass.text,
   'Boost calculation speed',
   'Improve focus & confidence',
   'Smart techniques made easy',
@@ -100,11 +127,6 @@ export const heroFacts = [
 
 export const benefits = [
   {
-    icon: 'hourglass',
-    title: 'Learn Vedic Maths in 24 hours',
-    text: 'Master all levels in shorter duration',
-  },
-  {
     icon: 'speed',
     title: 'Improves calculation speed',
     text: 'Students can solve calculations much faster than traditional methods.',
@@ -138,11 +160,6 @@ export const benefits = [
     icon: 'details',
     title: 'Improves mental maths ability',
     text: 'Students can do large calculations mentally without depending too much on calculators.',
-  },
-  {
-    icon: 'clock',
-    title: 'Develops concentration & focus',
-    text: 'Regular practice improves attention span and analytical thinking.',
   },
 ]
 
@@ -197,12 +214,29 @@ export const comparison = [
   { point: 'Cognitive benefits', abacus: 'Memory, focus, visualization, confidence', vedic: 'Analytical thinking, number sense, flexibility' },
 ]
 
-// "What makes our Vedic Maths course special and unique" poster.
+// "What makes us unique?" — the three headline points of the course section.
+export const uniquePoints = [
+  {
+    icon: 'students',
+    title: 'Quality over Quantity',
+    lead: 'Small Batches, Personal Attention',
+    text: 'Just 5–10 students per batch.',
+  },
+  {
+    icon: 'hourglass',
+    title: 'Learn Vedic Maths in 24 hours',
+    lead: 'Master all levels in shorter duration',
+  },
+  {
+    icon: 'discount',
+    title: 'Maximum Learning at a Minimum Price',
+    lead: 'Complete Vedic Maths course at a budget-friendly price',
+    text: 'All levels: Basic + Intermediate + Advanced',
+  },
+]
+
+// The rest of the "special and unique" poster: what every course includes.
 export const courseFeatures = [
-  { icon: 'growth', title: 'All levels', text: 'Basic, Intermediate and Advanced' },
-  { icon: 'hourglass', title: 'Short duration' },
-  { icon: 'discount', title: 'Very affordable price' },
-  { icon: 'students', title: 'Small batch', text: '5 to 10 students' },
   { icon: 'check', title: 'Test' },
   { icon: 'book', title: 'Revision' },
   { icon: 'question', title: 'Doubt clarification session' },
@@ -230,7 +264,14 @@ export const coursePillars = [
 
 // "Vedic Maths around the world" + "Importance in today's curriculum" poster.
 export const world = {
-  countries: ['India', 'USA', 'UK', 'Australia', 'Singapore'],
+  // Flags: /public/assets/flags, from flag-icons (MIT).
+  countries: [
+    { name: 'India', flag: 'in' },
+    { name: 'USA', flag: 'us' },
+    { name: 'UK', flag: 'gb' },
+    { name: 'Australia', flag: 'au' },
+    { name: 'Singapore', flag: 'sg' },
+  ],
   text: 'Vedic Maths is now being learned by students in many countries including India, USA, UK, Australia, Singapore, and several other nations. Millions of students and professionals worldwide use Vedic Maths techniques to improve speed and efficiency in calculations.',
   endorsement:
     'Vedic Maths has been encouraged by national leaders, including Prime Minister Narendra Modi, for developing faster calculation skills and mathematical confidence among students.',
@@ -242,18 +283,19 @@ export const world = {
     'Improve overall academic performance',
     'Save time during tests',
     'Develop strong numerical skills',
-    'Gain confidence in higher Mathematics',
+    'Gain more confidence in Mathematics',
   ],
   closing: 'Vedic Maths makes learning Maths easy, interesting, and enjoyable for every child.',
 }
 
 export const audienceFacts = [
-  { icon: 'students', title: 'Students of Grade 4 & above', text: 'School learners building speed and confidence' },
+  { icon: 'students', title: 'Students of Grade 4, 5 & 6', text: 'Junior Level - (Basic + Intermediate)' },
+  { icon: 'cap', title: 'Students of Grade 7 & above', text: 'Senior Level - (Basic + Intermediate + Advanced)' },
   { icon: 'exam', title: 'Government exam aspirants', text: 'e.g. TNPSC, RRB, SSC, etc.' },
   {
     icon: 'confidence',
     title: 'Olympiad exams',
-    text: 'Very helpful for Olympiad exams as the speed and accuracy is increased through Vedic Maths',
+    text: 'Helpful to students who prepare for Olympiad exams as the speed and accuracy is increased through Vedic Maths',
   },
   {
     icon: 'idea',

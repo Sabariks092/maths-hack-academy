@@ -25,8 +25,8 @@ export default function Header() {
           <Brand />
         </a>
 
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-9 text-sm font-medium text-ink-soft">
+        <nav aria-label="Primary" className="hidden xl:block">
+          <ul className="flex items-center gap-5 whitespace-nowrap text-sm 2xl:gap-7 font-medium text-ink-soft">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <a
@@ -46,7 +46,7 @@ export default function Header() {
           </div>
           <button
             type="button"
-            className="grid h-11 w-11 place-items-center lg:hidden"
+            className="grid h-11 w-11 place-items-center xl:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -63,7 +63,7 @@ export default function Header() {
       <nav
         id="mobile-nav"
         aria-label="Mobile"
-        className={`grid overflow-hidden transition-[grid-template-rows] duration-500 lg:hidden ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+        className={`grid overflow-hidden transition-[grid-template-rows] duration-500 xl:hidden ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
       >
         <ul className="container-page min-h-0">
           {navLinks.map((link, i) => (

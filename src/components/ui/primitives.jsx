@@ -22,7 +22,7 @@ export function Reveal({ as: Tag = 'div', delay = 0, variant = 'up', className =
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [visible])
+  }, [visible, Tag]) // a new tag means a new DOM node to watch
 
   return (
     <Tag
