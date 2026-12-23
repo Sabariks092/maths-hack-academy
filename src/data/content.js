@@ -42,9 +42,64 @@ export const feedbackVideos = [
   { id: 'v1797762247/1000045031_gw8nop', name: 'Hemasri', detail: 'Regular batch' },
 ]
 
-// Written feedback for the scrolling cards. Real quotes only, one per line:
-//   { text: 'What the student said', name: 'Student name', detail: 'Grade 6' },
-export const studentFeedback = []
+// Written feedback for the scrolling cards (lightly edited for grammar, meaning kept).
+export const studentFeedback = [
+  {
+    text: "The classes are excellent and affordable. The techniques are very valuable, and the teaching is also very good. Overall, it was a great learning experience! 💯",
+    name: "Lethika R.",
+    detail: "Grade 8",
+  },
+  {
+    text: "Your classes and enthusiasm for teaching are awesome, ma’am. You are truly a dedicated person. Thank you for your care and dedication.",
+    name: "Sanjai S.",
+    detail: "Grade 8",
+  },
+  {
+    text: "Vedic Maths techniques are useful both at school and in daily life. In my opinion, they are easy to learn, and I feel fortunate to have had this wonderful opportunity.",
+    name: "Moulika T.",
+    detail: "Grade 9",
+  },
+  {
+    text: "The classes were very nice and interactive, with excellent teaching and clear explanations. I would definitely recommend them to other parents for their children.",
+    name: "Krithya K.",
+    detail: "Grade 9",
+  },
+  {
+    text: "After attending the Vedic Maths classes, my son’s approach to solving maths problems has improved. Thank you, ma’am.",
+    name: "Naveen M.’s mother",
+    detail: "Parent · Grade 9 student",
+  },
+  {
+    text: "It was a pleasure to be part of this course. Every day, I learned something in a new way. Thank you!",
+    name: "Subulakshmi",
+    detail: "Government Exam Aspirant",
+  },
+  {
+    text: "I thoroughly enjoyed the Vedic Maths classes! Exploring the concepts was truly fascinating, and your engaging teaching style made this ancient wisdom clear and exciting to learn. The trainer also clarifies doubts patiently.",
+    name: "H. Zainab",
+    detail: "Maths Teacher",
+  },
+  {
+    text: "The classes were very nice and interesting. Your teaching style made the concepts easy to understand. The techniques are very useful and help improve the speed of calculations.",
+    name: "Akilesh A.",
+    detail: "Grade 9",
+  },
+  {
+    text: "I am proud to be rooted in traditional methods. It has been a wonderful journey, and I hope this initiative grows into a widely recognised platform.",
+    name: "Archana",
+    detail: "Grade 10",
+  },
+  {
+    text: "Even though it was only the first class, I really enjoyed it and found myself eagerly solving every single problem. It truly feels like everything becomes simple when you are guided by the right teacher.",
+    name: "Keerthiga",
+    detail: "Maths Teacher",
+  },
+  {
+    text: "The class was very interesting and enjoyable, and I learned many new things in a fun and easy way.",
+    name: "Nithika",
+    detail: "Grade 7",
+  },
+]
 
 // The one call to action used across the site: the registration form.
 export const enrollCta = {

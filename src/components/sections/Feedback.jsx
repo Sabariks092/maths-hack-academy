@@ -9,13 +9,7 @@ const CLOUDINARY = 'https://res.cloudinary.com/a5soupbf/video/upload'
 const videoSrc = (id) => `${CLOUDINARY}/c_limit,w_540,q_auto,vc_h264/${id}.mp4`
 const posterSrc = (id) => `${CLOUDINARY}/so_8,c_limit,w_540,q_auto/${id}.jpg`
 
-// Placeholder cards, shown until real quotes are added to studentFeedback in content.js.
-const samples = Array.from({ length: 9 }, (_, i) => ({
-  text: `Sample card ${i + 1}. Replace with real student feedback.${i % 2 ? ' Longer feedback makes a taller card, like this one.' : ''}`,
-  name: 'Student name',
-  detail: 'Grade',
-}))
-const quotes = studentFeedback.length ? studentFeedback : samples
+const quotes = studentFeedback
 
 const MIN_CARDS = 5 // enough to overfill the column, so the loop never shows a gap
 
