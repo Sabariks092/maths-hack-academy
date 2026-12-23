@@ -154,3 +154,24 @@ export function DigitsArt() {
     </Layer>
   )
 }
+
+// digit positions for the crosswise diagram: top row, bottom row
+const xs = [60, 200, 340]
+
+/** What is Vedic Maths: a warm glow behind the picture and a faint "vertically and crosswise" diagram. */
+export function SutraArt() {
+  return (
+    <Layer>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_42%_55%_at_78%_32%,rgb(226_178_60/0.16),transparent_70%)]" />
+      <svg viewBox="0 0 400 300" className="absolute -top-24 -right-24 w-[24rem] rotate-12 text-gold/25 max-lg:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        {xs.map((x) => (
+          <path key={x} d={`M${x} 70V230`} />
+        ))}
+        {xs.slice(0, -1).map((x, i) => (
+          <path key={x} d={`M${x} 70L${xs[i + 1]} 230M${xs[i + 1]} 70L${x} 230`} strokeDasharray="6 8" />
+        ))}
+        {xs.flatMap((x) => [70, 230].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="16" fill="var(--color-paper, #f6efe1)" />))}
+      </svg>
+    </Layer>
+  )
+}

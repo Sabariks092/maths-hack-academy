@@ -19,7 +19,7 @@ function App() {
   return (
     <div className="paper-grain overflow-x-clip">
       <a
-        href="#why"
+        href="#method"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
       >
         Skip to content
@@ -29,7 +29,7 @@ function App() {
       <main>
         <Hero />
         <Ticker />
-        {/* <Method /> */}
+        <Method />
         <Benefits />
         <Audience />
         {/* <DemoBand /> */}
