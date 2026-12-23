@@ -131,7 +131,7 @@ export async function renderCertificateJpeg(details) {
 }
 
 /**
- * Issues a certificate: asks the server for the next number (MH-CH-001, …),
+ * Issues a certificate: asks the server for the next number (MH-VM-0001, …),
  * draws the certificate with it and uploads it with the action. If another
  * admin took that number in the meantime, the server answers with the new
  * one and the certificate is redrawn.

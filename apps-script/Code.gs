@@ -25,7 +25,7 @@
  *  The certificate image (name in Fidelio MN, date, number on the template
  *  public/certificate-template-blank.png) is drawn in the admin's browser and
  *  uploaded here; this script saves it to Drive and emails it. Every new
- *  certificate gets the next number MH-CH-001, MH-CH-002, … (Script property
+ *  certificate gets the next number MH-VM-0001, MH-VM-0002, … (Script property
  *  CERT_SEQ holds the last number used; don't edit it by hand).
  *
  *  ONE-TIME SETUP
@@ -67,9 +67,9 @@ const CONFIG = {
   CERT_FOLDER_ID: '18rUd4iHIpwKwdXlF5GZkqqIeT1y7r-Vj', //    optional; if empty a "Math Hacks Certificates" folder is created
   CERT_FOLDER_NAME: 'Math Hacks Certificates',
 
-  // Certificate numbers: MH-CH-001, MH-CH-002, …
-  CERT_NO_PREFIX: 'MH-CH-',
-  CERT_NO_DIGITS: 3,
+  // Certificate numbers: MH-VM-0001, MH-VM-0002, …
+  CERT_NO_PREFIX: 'MH-VM-',
+  CERT_NO_DIGITS: 4,
   MAX_CERT_IMAGE_BYTES: 8 * 1024 * 1024,
 
   TIMEZONE: 'Asia/Kolkata',
@@ -562,7 +562,7 @@ function listTrainers_() {
 /*  Certificates: numbering + saving the image drawn by the admin page        */
 /* ========================================================================== */
 
-/** The number the next certificate will get, e.g. MH-CH-001. */
+/** The number the next certificate will get, e.g. MH-VM-0001. */
 function nextCertNo_() {
   const last = Number(PropertiesService.getScriptProperties().getProperty('CERT_SEQ') || 0);
   return CONFIG.CERT_NO_PREFIX + String(last + 1).padStart(CONFIG.CERT_NO_DIGITS, '0');
