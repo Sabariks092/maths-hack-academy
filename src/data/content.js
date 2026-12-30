@@ -184,7 +184,6 @@ export const schoolProgrammes = [
     paragraphs: [
       'Math Hacks Academy successfully conducted a structured Vedic Mathematics training programme for students at Vaasavi International School, Puducherry.',
       'The programme introduced students to the fascinating techniques and principles of Vedic Mathematics through interactive lessons, guided practice and practical demonstrations.',
-      'Throughout the programme, students explored various calculation techniques designed to improve their numerical skills, calculation speed, accuracy and mathematical confidence.',
       "The programme concluded with a student assessment and certificate distribution ceremony, celebrating the students' learning journey and achievements.",
     ],
     closing: "We are proud to have been part of our students' mathematical learning journey!",
