@@ -9,6 +9,7 @@ import Footer from './components/sections/Footer'
 import Header from './components/sections/Header'
 import Hero from './components/sections/Hero'
 import Method from './components/sections/Method'
+import Schools from './components/sections/Schools'
 import Ticker from './components/sections/Ticker'
 import Trainer from './components/sections/Trainer'
 import World from './components/sections/World'
@@ -38,6 +39,7 @@ function App() {
         <Course />
         <World />
         <Trainer />
+        <Schools />
         <Feedback />
         <Challenge />
         <ClosingCta />

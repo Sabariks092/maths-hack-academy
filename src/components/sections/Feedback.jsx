@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import { feedbackVideos, studentFeedback } from '../../data/content'
 import { Reveal, SectionHeading } from '../ui/primitives'
 import { QuotesArt } from '../ui/SectionArt'
@@ -37,20 +36,14 @@ function Column({ items, reverse = false, className = '' }) {
 }
 
 export default function Feedback() {
-  const grid = useRef(null)
   const hasQuotes = quotes.length > 0
-
-  // only one video talks at a time
-  const pauseOthers = (e) => {
-    for (const video of grid.current.querySelectorAll('video')) if (video !== e.currentTarget) video.pause()
-  }
 
   return (
     <section id="feedback" className="relative isolate py-24 md:py-32">
       <QuotesArt />
       <div className="container-page">
         <SectionHeading
-          index="07"
+          index="08"
           label="Student reviews"
           align="center"
           title={
@@ -61,7 +54,6 @@ export default function Feedback() {
         />
 
         <div
-          ref={grid}
           className={`mt-14 grid items-center gap-x-12 gap-y-12 xl:gap-x-16 ${hasQuotes ? 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : ''}`}
         >
           <Reveal className={`grid grid-cols-2 gap-4 sm:gap-6 ${hasQuotes ? 'max-lg:mx-auto max-lg:max-w-xl' : 'mx-auto w-full max-w-2xl'}`}>
@@ -72,7 +64,6 @@ export default function Feedback() {
                 poster={posterSrc(id)}
                 name={name}
                 detail={detail}
-                onPlay={pauseOthers}
                 className={i % 2 ? 'mt-10 rotate-[1.5deg]' : 'mb-10 -rotate-[1.5deg]'}
               />
             ))}

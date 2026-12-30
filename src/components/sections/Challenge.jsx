@@ -55,7 +55,7 @@ export default function Challenge() {
       <div className="container-page relative grid items-center gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <SectionHeading
-            index="08"
+            index="09"
             label="The 5-second challenge"
             tone="light"
             title={

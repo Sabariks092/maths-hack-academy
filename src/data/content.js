@@ -114,6 +114,7 @@ export const navLinks = [
   { href: '#course', label: 'Why us' },
   { href: '#world', label: 'Vedic Maths around the world' },
   { href: '#trainer', label: 'About the trainer' },
+  { href: '#schools', label: 'At schools' },
 ]
 
 // Short promises that run through the ticker under the hero.
@@ -171,6 +172,42 @@ export const trainer = {
   ],
   focus: ['School examinations', 'Olympiads', 'Aptitude tests', 'Competitive exams'],
 }
+
+// Programmes held at schools, one entry per school. Photos live in /public/assets/schools/<school>.
+export const schoolProgrammes = [
+  {
+    id: 'vaasavi',
+    school: 'Vaasavi International School',
+    place: 'Puducherry',
+    logo: { src: '/assets/schools/vaasavi/logo.webp', width: 103, height: 116 },
+    tagline: 'A Journey Towards Faster and Smarter Calculations',
+    paragraphs: [
+      'Math Hacks Academy successfully conducted a structured Vedic Mathematics training programme for students at Vaasavi International School, Puducherry.',
+      'The programme introduced students to the fascinating techniques and principles of Vedic Mathematics through interactive lessons, guided practice and practical demonstrations.',
+      'Throughout the programme, students explored various calculation techniques designed to improve their numerical skills, calculation speed, accuracy and mathematical confidence.',
+      "The programme concluded with a student assessment and certificate distribution ceremony, celebrating the students' learning journey and achievements.",
+    ],
+    closing: "We are proud to have been part of our students' mathematical learning journey!",
+    cover: {
+      src: '/assets/schools/vaasavi/students-with-certificates.webp',
+      alt: 'Students of Vaasavi International School holding their Vedic Maths certificates, with their trainer',
+      caption: 'Our certified students',
+    },
+    // three portrait photos, then two landscape ones
+    photos: [
+      { src: '/assets/schools/vaasavi/interactive-lesson.webp', alt: 'The trainer presenting a five-second multiplication challenge to a hall of students', caption: 'Interactive lessons' },
+      { src: '/assets/schools/vaasavi/guided-practice.webp', alt: 'A student solving 95 × 95 on the smart board while classmates work on their worksheets', caption: 'Guided practice' },
+      { src: '/assets/schools/vaasavi/demonstration.webp', alt: 'The trainer working out 5684 × 9999 on the board beside a student', caption: 'Practical demonstrations' },
+      { src: '/assets/schools/vaasavi/vedic-method.webp', alt: 'A student multiplying 936785 by 999999 on the whiteboard with the Vedic method', caption: 'Normal method vs Vedic method' },
+      { src: '/assets/schools/vaasavi/certificate-distribution.webp', alt: 'A student receiving a certificate in front of the seated students', caption: 'Certificate distribution' },
+    ],
+    video: {
+      src: 'https://res.cloudinary.com/a5soupbf/video/upload/v1798596489/WhatsApp_Video_2026-12-24_at_22.58.11_axzuft.mp4',
+      poster: 'https://res.cloudinary.com/a5soupbf/video/upload/so_1,q_auto/v1798596489/WhatsApp_Video_2026-12-24_at_22.58.11_axzuft.jpg',
+      title: 'Hear from the students',
+    },
+  },
+]
 
 export const sums = ['25 × 4 = 100', '72 ÷ 8 = 9', '48 × 12 = 576', '36 × 25 = 900', '25² = 625']
 

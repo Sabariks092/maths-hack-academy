@@ -1,4 +1,5 @@
 import { contact, courseValue, enrollCta, onlineCourse, socialLinks } from '../../data/content'
+import CertificateCard from '../ui/CertificateCard'
 import { DemoNote } from '../ui/Demo'
 import Icon from '../ui/Icon'
 import { RaysArt } from '../ui/SectionArt'
@@ -75,9 +76,13 @@ export default function ClosingCta() {
                 className="animate-float w-full"
               />
             </div>
-            <figcaption className="mt-5 text-center font-hand text-[1.8rem] leading-tight text-teal-deep">
-              Sharpen your mind. Achieve more.
-            </figcaption>
+            {/* certificate tag pinned over the foot of the arch */}
+            <div className="flex flex-col items-center gap-x-10 gap-y-6 sm:flex-row sm:items-end">
+              <CertificateCard className="-mt-6 shrink-0 sm:-mt-10 sm:-ml-3" />
+              <figcaption className="text-center font-hand text-[1.8rem] leading-tight text-teal-deep sm:text-left">
+                Sharpen your mind. Achieve more.
+              </figcaption>
+            </div>
           </figure>
         </Reveal>
       </div>

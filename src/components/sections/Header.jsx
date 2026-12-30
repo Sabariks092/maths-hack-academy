@@ -26,7 +26,7 @@ export default function Header() {
         </a>
 
         <nav aria-label="Primary" className="hidden xl:block">
-          <ul className="flex items-center gap-5 whitespace-nowrap text-sm 2xl:gap-7 font-medium text-ink-soft">
+          <ul className="flex items-center gap-4 whitespace-nowrap text-[0.82rem] 2xl:gap-6 2xl:text-sm font-medium text-ink-soft">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <a
@@ -42,7 +42,7 @@ export default function Header() {
 
         <div className="flex items-center gap-3">
           <div className="hidden sm:block">
-            <Button href={enrollCta.href} className="px-5 py-3">{enrollCta.label}</Button>
+            <Button href={enrollCta.href} className="px-5 py-3 whitespace-nowrap">{enrollCta.label}</Button>
           </div>
           <button
             type="button"

@@ -1,9 +1,14 @@
 import { useRef, useState } from 'react'
 
+// only one video on the page talks at a time
+const pauseOthers = (e) => {
+  for (const video of document.querySelectorAll('video')) if (video !== e.currentTarget) video.pause()
+}
+
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 /** Portrait video in a photo-print frame: gold play button, tap to pause, slim seek bar. No browser player. */
-export default function VideoCard({ src, poster, name, detail, onPlay, className = '' }) {
+export default function VideoCard({ src, poster, name, detail, label = `${name}'s video feedback`, className = '' }) {
   const ref = useRef(null)
   const [state, setState] = useState('idle') // idle | loading | playing | paused
   const [time, setTime] = useState({ now: 0, total: 0 })
@@ -31,7 +36,7 @@ export default function VideoCard({ src, poster, name, detail, onPlay, className
           poster={poster}
           playsInline
           preload="none"
-          onPlay={onPlay}
+          onPlay={pauseOthers}
           onPlaying={() => setState('playing')}
           onWaiting={() => setState('loading')}
           onPause={() => setState('paused')}
@@ -42,7 +47,7 @@ export default function VideoCard({ src, poster, name, detail, onPlay, className
         <button
           type="button"
           onClick={toggle}
-          aria-label={`${running ? 'Pause' : 'Play'} ${name}'s video feedback`}
+          aria-label={`${running ? 'Pause' : 'Play'} ${label}`}
           className="group absolute inset-0 grid place-items-end justify-center pb-12 sm:pb-14 focus-visible:outline-3 focus-visible:-outline-offset-4 focus-visible:outline-gold-bright"
         >
           <span
@@ -74,7 +79,7 @@ export default function VideoCard({ src, poster, name, detail, onPlay, className
                 ref.current.currentTime = e.target.value
                 setTime((t) => ({ ...t, now: Number(e.target.value) }))
               }}
-              aria-label={`Position in ${name}'s video`}
+              aria-label={`Position in ${label}`}
               aria-valuetext={`${clock(time.now)} of ${clock(time.total)}`}
               className="h-9 min-w-0 flex-1 cursor-pointer accent-gold-bright"
             />

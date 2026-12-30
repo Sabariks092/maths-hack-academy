@@ -1,4 +1,5 @@
 import { courseFeatures, coursePillars, taglines, onlineCourse, uniquePoints } from '../../data/content'
+import CertificateCard from '../ui/CertificateCard'
 import Icon from '../ui/Icon'
 import { Diamond, Reveal, SectionHeading } from '../ui/primitives'
 import { CubesArt } from '../ui/SectionArt'
@@ -64,8 +65,11 @@ export default function Course() {
         {/* what every course includes: a ticked page from a spiral notebook */}
         <Reveal className="mt-6 border border-ink/10 bg-[#fffcf3]">
           <div aria-hidden="true" className="h-9 border-b border-ink/10 bg-[radial-gradient(circle,var(--color-paper-deep)_6px,rgb(22_21_15/0.25)_6.5px,transparent_7.5px)] bg-[length:32px_36px] bg-center" />
-          <div className="grid gap-x-10 px-6 py-8 sm:px-9 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-center lg:py-10">
-            <h3 className="-rotate-3 font-hand text-[2.4rem] leading-[0.95] text-teal-deep">Every course includes</h3>
+          <div className="grid gap-x-10 px-6 py-8 sm:px-9 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-center lg:py-10">
+            <div className="flex flex-wrap items-center gap-x-10 gap-y-7">
+              <h3 className="-rotate-3 font-hand text-[2.4rem] leading-[0.95] text-teal-deep">Every course includes</h3>
+              <CertificateCard className="mb-3" />
+            </div>
             <ul className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:mt-0 xl:grid-cols-3">
               {courseFeatures.map((f) => (
                 <li key={f.title} className="flex items-center gap-4 border-b border-dashed border-ink/25 py-4">
