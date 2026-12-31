@@ -43,6 +43,9 @@ export default function ClosingCta() {
             <Button href={contact.phoneHref} variant="outline">
               Call {contact.phone}
             </Button>
+            <Button href={contact.emailHref} variant="outline">
+              {contact.email}
+            </Button>
           </div>
           <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-1">
             {socialLinks.map((link) => (

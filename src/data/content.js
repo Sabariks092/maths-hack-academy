@@ -19,6 +19,8 @@ export const taglines = {
 export const contact = {
   phone: '7010269252',
   phoneHref: 'tel:+917010269252',
+  email: 'mathvmhacks@gmail.com',
+  emailHref: 'mailto:mathvmhacks@gmail.com',
 }
 
 export const socialLinks = [
