@@ -87,7 +87,7 @@ export default function Trainer() {
           </ul>
         </Reveal>
 
-        <Reveal className="mt-10 grid border border-ink/10 bg-[#fffcf3] lg:grid-cols-2">
+        <Reveal className="mt-10 grid border border-ink/10 bg-[#fffcf3] lg:grid-cols-2 xl:grid-cols-[3fr_2fr]">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4 px-5 py-6 sm:px-8">
             <Button href={enrollCta.href}>{enrollCta.label}</Button>
             <a href={contact.phoneHref} className="group inline-flex items-center gap-3 font-semibold text-ink">
@@ -95,6 +95,12 @@ export default function Trainer() {
                 <Icon name="phone" className="h-5 w-5" />
               </span>
               Contact: {contact.phone}
+            </a>
+            <a href={contact.emailHref} className="group inline-flex items-center gap-3 font-semibold text-ink">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-ink/20 transition-colors group-hover:border-gold group-hover:bg-gold-bright">
+                <Icon name="mail" className="h-5 w-5" />
+              </span>
+              {contact.email}
             </a>
           </div>
           <a href={enrollCta.href} className="group flex items-center justify-between gap-6 bg-gold-bright px-5 py-5 transition-colors hover:bg-gold-soft sm:px-8">

@@ -170,6 +170,12 @@ const paths = {
   phone: (
     <path d="M5 3.5h3.2l1.6 4.2-2.1 1.5a11.5 11.5 0 0 0 7.1 7.1l1.5-2.1 4.2 1.6V19a1.6 1.6 0 0 1-1.7 1.6C10.6 20.1 3.9 13.4 3.4 5.2A1.6 1.6 0 0 1 5 3.5z" />
   ),
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="1.6" />
+      <path d="M3.5 6.5 12 13l8.5-6.5" />
+    </>
+  ),
 }
 
 export default function Icon({ name, className = 'h-6 w-6' }) {
